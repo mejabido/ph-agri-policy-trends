@@ -1,0 +1,81 @@
+"table_id","row_group","item","column","value","value_raw","flag","unit","source_page"
+"2.4","Production","Philippines","Palay",18814.8,"18,814.8",,"'000 mt",19
+"2.4","Production","Philippines","Corn",7978.8,"7,978.8",,"'000 mt",19
+"2.4","Production","Philippines","Coconut",14765.1,"14,765.1",,"'000 mt",19
+"2.4","Production","Philippines","Sugarcane",20719.3,"20,719.3",,"'000 mt",19
+"2.4","Percentage distribution","Luzon","Palay",60.7,"60.7",,"%",19
+"2.4","Percentage distribution","Luzon","Corn",42.4,"42.4",,"%",19
+"2.4","Percentage distribution","Luzon","Coconut",26.5,"26.5",,"%",19
+"2.4","Percentage distribution","Luzon","Sugarcane",10.2,"10.2",,"%",19
+"2.4","Percentage distribution","CAR","Palay",2.2,"2.2",,"%",19
+"2.4","Percentage distribution","CAR","Corn",2.9,"2.9",,"%",19
+"2.4","Percentage distribution","CAR","Coconut",,"a/","a/","%",19
+"2.4","Percentage distribution","CAR","Sugarcane",0.1,"0.1",,"%",19
+"2.4","Percentage distribution","Ilocos Region","Palay",9.8,"9.8",,"%",19
+"2.4","Percentage distribution","Ilocos Region","Corn",7.2,"7.2",,"%",19
+"2.4","Percentage distribution","Ilocos Region","Coconut",0.3,"0.3",,"%",19
+"2.4","Percentage distribution","Ilocos Region","Sugarcane",0.1,"0.1",,"%",19
+"2.4","Percentage distribution","Cagayan Valley","Palay",14.1,"14.1",,"%",19
+"2.4","Percentage distribution","Cagayan Valley","Corn",23.4,"23.4",,"%",19
+"2.4","Percentage distribution","Cagayan Valley","Coconut",0.5,"0.5",,"%",19
+"2.4","Percentage distribution","Cagayan Valley","Sugarcane",1.7,"1.7",,"%",19
+"2.4","Percentage distribution","Central Luzon","Palay",19.8,"19.8",,"%",19
+"2.4","Percentage distribution","Central Luzon","Corn",3.6,"3.6",,"%",19
+"2.4","Percentage distribution","Central Luzon","Coconut",0.8,"0.8",,"%",19
+"2.4","Percentage distribution","Central Luzon","Sugarcane",1.9,"1.9",,"%",19
+"2.4","Percentage distribution","CALABARZON","Palay",2,"2.0",,"%",19
+"2.4","Percentage distribution","CALABARZON","Corn",0.9,"0.9",,"%",19
+"2.4","Percentage distribution","CALABARZON","Coconut",11.1,"11.1",,"%",19
+"2.4","Percentage distribution","CALABARZON","Sugarcane",5.5,"5.5",,"%",19
+"2.4","Percentage distribution","MIMAROPA Region","Palay",6.4,"6.4",,"%",19
+"2.4","Percentage distribution","MIMAROPA Region","Corn",1.3,"1.3",,"%",19
+"2.4","Percentage distribution","MIMAROPA Region","Coconut",5.4,"5.4",,"%",19
+"2.4","Percentage distribution","MIMAROPA Region","Sugarcane",,"-","-","%",19
+"2.4","Percentage distribution","Bicol Region","Palay",6.3,"6.3",,"%",19
+"2.4","Percentage distribution","Bicol Region","Corn",3.1,"3.1",,"%",19
+"2.4","Percentage distribution","Bicol Region","Coconut",8.4,"8.4",,"%",19
+"2.4","Percentage distribution","Bicol Region","Sugarcane",0.9,"0.9",,"%",19
+"2.4","Percentage distribution","Visayas","Palay",17,"17.0",,"%",19
+"2.4","Percentage distribution","Visayas","Corn",6.2,"6.2",,"%",19
+"2.4","Percentage distribution","Visayas","Coconut",13.9,"13.9",,"%",19
+"2.4","Percentage distribution","Visayas","Sugarcane",72.3,"72.3",,"%",19
+"2.4","Percentage distribution","Western Visayas","Palay",11,"11.0",,"%",19
+"2.4","Percentage distribution","Western Visayas","Corn",3.9,"3.9",,"%",19
+"2.4","Percentage distribution","Western Visayas","Coconut",3.5,"3.5",,"%",19
+"2.4","Percentage distribution","Western Visayas","Sugarcane",61,"61.0",,"%",19
+"2.4","Percentage distribution","Central Visayas","Palay",1.2,"1.2",,"%",19
+"2.4","Percentage distribution","Central Visayas","Corn",1.3,"1.3",,"%",19
+"2.4","Percentage distribution","Central Visayas","Coconut",2.9,"2.9",,"%",19
+"2.4","Percentage distribution","Central Visayas","Sugarcane",10,"10.0",,"%",19
+"2.4","Percentage distribution","Eastern Visayas","Palay",4.8,"4.8",,"%",19
+"2.4","Percentage distribution","Eastern Visayas","Corn",0.9,"0.9",,"%",19
+"2.4","Percentage distribution","Eastern Visayas","Coconut",7.6,"7.6",,"%",19
+"2.4","Percentage distribution","Eastern Visayas","Sugarcane",1.2,"1.2",,"%",19
+"2.4","Percentage distribution","Mindanao","Palay",22.3,"22.3",,"%",19
+"2.4","Percentage distribution","Mindanao","Corn",51.4,"51.4",,"%",19
+"2.4","Percentage distribution","Mindanao","Coconut",59.5,"59.5",,"%",19
+"2.4","Percentage distribution","Mindanao","Sugarcane",17.5,"17.5",,"%",19
+"2.4","Percentage distribution","Zamboanga Peninsula","Palay",3.6,"3.6",,"%",19
+"2.4","Percentage distribution","Zamboanga Peninsula","Corn",2.3,"2.3",,"%",19
+"2.4","Percentage distribution","Zamboanga Peninsula","Coconut",11.8,"11.8",,"%",19
+"2.4","Percentage distribution","Zamboanga Peninsula","Sugarcane",,"a/","a/","%",19
+"2.4","Percentage distribution","Northern Mindanao","Palay",4,"4.0",,"%",19
+"2.4","Percentage distribution","Northern Mindanao","Corn",16.5,"16.5",,"%",19
+"2.4","Percentage distribution","Northern Mindanao","Coconut",12.4,"12.4",,"%",19
+"2.4","Percentage distribution","Northern Mindanao","Sugarcane",13.2,"13.2",,"%",19
+"2.4","Percentage distribution","Davao Region","Palay",2.4,"2.4",,"%",19
+"2.4","Percentage distribution","Davao Region","Corn",3.1,"3.1",,"%",19
+"2.4","Percentage distribution","Davao Region","Coconut",13.1,"13.1",,"%",19
+"2.4","Percentage distribution","Davao Region","Sugarcane",1.2,"1.2",,"%",19
+"2.4","Percentage distribution","SOCCSKSARGEN","Palay",6.3,"6.3",,"%",19
+"2.4","Percentage distribution","SOCCSKSARGEN","Corn",13.9,"13.9",,"%",19
+"2.4","Percentage distribution","SOCCSKSARGEN","Coconut",7.9,"7.9",,"%",19
+"2.4","Percentage distribution","SOCCSKSARGEN","Sugarcane",2.6,"2.6",,"%",19
+"2.4","Percentage distribution","Caraga","Palay",2.4,"2.4",,"%",19
+"2.4","Percentage distribution","Caraga","Corn",1.7,"1.7",,"%",19
+"2.4","Percentage distribution","Caraga","Coconut",5.3,"5.3",,"%",19
+"2.4","Percentage distribution","Caraga","Sugarcane",,"a/","a/","%",19
+"2.4","Percentage distribution","BARMM","Palay",3.6,"3.6",,"%",19
+"2.4","Percentage distribution","BARMM","Corn",14,"14.0",,"%",19
+"2.4","Percentage distribution","BARMM","Coconut",9,"9.0",,"%",19
+"2.4","Percentage distribution","BARMM","Sugarcane",0.4,"0.4",,"%",19
