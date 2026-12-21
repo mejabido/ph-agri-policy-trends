@@ -8,3 +8,4 @@ _dev/
 AGENTS.md
 data/raw/
 skills-lock.json
+.agents/
