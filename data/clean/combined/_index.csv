@@ -1,0 +1,7 @@
+"table_id","title","data_years","n_rows","n_columns","n_values","n_flagged","units","sources_used","n_revisions"
+"2.1","Table 2.1 Volume of Production for Selected Crops, Philippines, 2015-2021","2015; 2016; 2017; 2018; 2019; 2020; 2021",23,7,161,0,"'000 mt","ssa2020; ssaf2022",0
+"2.2","Table 2.2 Area Planted/Harvested for Selected Crops, Philippines, 2015-2021","2015; 2016; 2017; 2018; 2019; 2020; 2021",23,7,161,0,"'000 has","ssa2020; ssaf2022",1
+"2.3","Table 2.3 Value of Crop Production at Current Prices, Philippines, 2015-2021","2015; 2016; 2017; 2018; 2019; 2020; 2021",23,7,161,0,"million pesos, at current prices","ssa2020; ssaf2022",24
+"2.4","Table 2.4 Percent Distribution of Major Crops Production by Region, Philippines, 2019 and 2021","2019; 2021",20,8,240,13,"'000 mt; %","ssa2020; ssaf2022",0
+"2.4a","Table 2.4a Major Crops: Percentage Distribution of Production by Region, Philippines, 2019","2019",20,4,80,5,"'000 mt; %","ssa2020",0
+"2.5","Table 2.5 Palay: Production, Area Harvested, and Yield Per Hectare, by Ecosystem, and Semester, Philippines, 2015-2021","2015; 2016; 2017; 2018; 2019; 2020; 2021",27,7,189,0,"million mt; million ha; mt","ssa2020; ssaf2022",1
