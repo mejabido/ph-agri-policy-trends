@@ -1,0 +1,136 @@
+"table_id","row_group","item","column","value","value_raw","flag","unit","source_page"
+"2.5","Production","Total","2017",19.28,"19.28",,"million mt",27
+"2.5","Production","Total","2018",19.07,"19.07",,"million mt",27
+"2.5","Production","Total","2019",18.81,"18.81",,"million mt",27
+"2.5","Production","Total","2020",19.29,"19.29",,"million mt",27
+"2.5","Production","Total","2021",19.96,"19.96",,"million mt",27
+"2.5","Production","Irrigated","2017",14.56,"14.56",,"million mt",27
+"2.5","Production","Irrigated","2018",14.35,"14.35",,"million mt",27
+"2.5","Production","Irrigated","2019",14.47,"14.47",,"million mt",27
+"2.5","Production","Irrigated","2020",14.57,"14.57",,"million mt",27
+"2.5","Production","Irrigated","2021",15.09,"15.09",,"million mt",27
+"2.5","Production","Rainfed","2017",4.72,"4.72",,"million mt",27
+"2.5","Production","Rainfed","2018",4.72,"4.72",,"million mt",27
+"2.5","Production","Rainfed","2019",4.35,"4.35",,"million mt",27
+"2.5","Production","Rainfed","2020",4.72,"4.72",,"million mt",27
+"2.5","Production","Rainfed","2021",4.87,"4.87",,"million mt",27
+"2.5","Production","January-June","2017",8.57,"8.57",,"million mt",27
+"2.5","Production","January-June","2018",8.71,"8.71",,"million mt",27
+"2.5","Production","January-June","2019",8.27,"8.27",,"million mt",27
+"2.5","Production","January-June","2020",8.39,"8.39",,"million mt",27
+"2.5","Production","January-June","2021",8.8,"8.80",,"million mt",27
+"2.5","Production","January-June > Irrigated","2017",7.01,"7.01",,"million mt",27
+"2.5","Production","January-June > Irrigated","2018",7.1,"7.10",,"million mt",27
+"2.5","Production","January-June > Irrigated","2019",6.84,"6.84",,"million mt",27
+"2.5","Production","January-June > Irrigated","2020",6.78,"6.78",,"million mt",27
+"2.5","Production","January-June > Irrigated","2021",7.06,"7.06",,"million mt",27
+"2.5","Production","January-June > Rainfed","2017",1.56,"1.56",,"million mt",27
+"2.5","Production","January-June > Rainfed","2018",1.62,"1.62",,"million mt",27
+"2.5","Production","January-June > Rainfed","2019",1.43,"1.43",,"million mt",27
+"2.5","Production","January-June > Rainfed","2020",1.6,"1.60",,"million mt",27
+"2.5","Production","January-June > Rainfed","2021",1.74,"1.74",,"million mt",27
+"2.5","Production","July-December","2017",10.71,"10.71",,"million mt",27
+"2.5","Production","July-December","2018",10.35,"10.35",,"million mt",27
+"2.5","Production","July-December","2019",10.55,"10.55",,"million mt",27
+"2.5","Production","July-December","2020",10.91,"10.91",,"million mt",27
+"2.5","Production","July-December","2021",11.16,"11.16",,"million mt",27
+"2.5","Production","July-December > Irrigated","2017",7.55,"7.55",,"million mt",27
+"2.5","Production","July-December > Irrigated","2018",7.25,"7.25",,"million mt",27
+"2.5","Production","July-December > Irrigated","2019",7.63,"7.63",,"million mt",27
+"2.5","Production","July-December > Irrigated","2020",7.79,"7.79",,"million mt",27
+"2.5","Production","July-December > Irrigated","2021",8.04,"8.04",,"million mt",27
+"2.5","Production","July-December > Rainfed","2017",3.16,"3.16",,"million mt",27
+"2.5","Production","July-December > Rainfed","2018",3.1,"3.10",,"million mt",27
+"2.5","Production","July-December > Rainfed","2019",2.91,"2.91",,"million mt",27
+"2.5","Production","July-December > Rainfed","2020",3.12,"3.12",,"million mt",27
+"2.5","Production","July-December > Rainfed","2021",3.12,"3.12",,"million mt",27
+"2.5","Area Harvested","Total","2017",4.81,"4.81",,"million ha",27
+"2.5","Area Harvested","Total","2018",4.8,"4.80",,"million ha",27
+"2.5","Area Harvested","Total","2019",4.65,"4.65",,"million ha",27
+"2.5","Area Harvested","Total","2020",4.72,"4.72",,"million ha",27
+"2.5","Area Harvested","Total","2021",4.81,"4.81",,"million ha",27
+"2.5","Area Harvested","Irrigated","2017",3.3,"3.30",,"million ha",27
+"2.5","Area Harvested","Irrigated","2018",3.29,"3.29",,"million ha",27
+"2.5","Area Harvested","Irrigated","2019",3.26,"3.26",,"million ha",27
+"2.5","Area Harvested","Irrigated","2020",3.25,"3.25",,"million ha",27
+"2.5","Area Harvested","Irrigated","2021",3.33,"3.33",,"million ha",27
+"2.5","Area Harvested","Rainfed","2017",1.52,"1.52",,"million ha",27
+"2.5","Area Harvested","Rainfed","2018",1.51,"1.51",,"million ha",27
+"2.5","Area Harvested","Rainfed","2019",1.39,"1.39",,"million ha",27
+"2.5","Area Harvested","Rainfed","2020",1.47,"1.47",,"million ha",27
+"2.5","Area Harvested","Rainfed","2021",1.47,"1.47",,"million ha",27
+"2.5","Area Harvested","January-June","2017",2.1,"2.10",,"million ha",27
+"2.5","Area Harvested","January-June","2018",2.13,"2.13",,"million ha",27
+"2.5","Area Harvested","January-June","2019",2.07,"2.07",,"million ha",27
+"2.5","Area Harvested","January-June","2020",2.05,"2.05",,"million ha",27
+"2.5","Area Harvested","January-June","2021",2.1,"2.10",,"million ha",27
+"2.5","Area Harvested","January-June > Irrigated","2017",1.55,"1.55",,"million ha",27
+"2.5","Area Harvested","January-June > Irrigated","2018",1.56,"1.56",,"million ha",27
+"2.5","Area Harvested","January-June > Irrigated","2019",1.55,"1.55",,"million ha",27
+"2.5","Area Harvested","January-June > Irrigated","2020",1.51,"1.51",,"million ha",27
+"2.5","Area Harvested","January-June > Irrigated","2021",1.55,"1.55",,"million ha",27
+"2.5","Area Harvested","January-June > Rainfed","2017",0.54,"0.54",,"million ha",27
+"2.5","Area Harvested","January-June > Rainfed","2018",0.56,"0.56",,"million ha",27
+"2.5","Area Harvested","January-June > Rainfed","2019",0.52,"0.52",,"million ha",27
+"2.5","Area Harvested","January-June > Rainfed","2020",0.55,"0.55",,"million ha",27
+"2.5","Area Harvested","January-June > Rainfed","2021",0.55,"0.55",,"million ha",27
+"2.5","Area Harvested","July-December","2017",2.72,"2.72",,"million ha",27
+"2.5","Area Harvested","July-December","2018",2.67,"2.67",,"million ha",27
+"2.5","Area Harvested","July-December","2019",2.58,"2.58",,"million ha",27
+"2.5","Area Harvested","July-December","2020",2.66,"2.66",,"million ha",27
+"2.5","Area Harvested","July-December","2021",2.71,"2.71",,"million ha",27
+"2.5","Area Harvested","July-December > Irrigated","2017",1.74,"1.74",,"million ha",27
+"2.5","Area Harvested","July-December > Irrigated","2018",1.72,"1.72",,"million ha",27
+"2.5","Area Harvested","July-December > Irrigated","2019",1.71,"1.71",,"million ha",27
+"2.5","Area Harvested","July-December > Irrigated","2020",1.75,"1.75",,"million ha",27
+"2.5","Area Harvested","July-December > Irrigated","2021",1.79,"1.79",,"million ha",27
+"2.5","Area Harvested","July-December > Rainfed","2017",0.97,"0.97",,"million ha",27
+"2.5","Area Harvested","July-December > Rainfed","2018",0.95,"0.95",,"million ha",27
+"2.5","Area Harvested","July-December > Rainfed","2019",0.87,"0.87",,"million ha",27
+"2.5","Area Harvested","July-December > Rainfed","2020",0.92,"0.92",,"million ha",27
+"2.5","Area Harvested","July-December > Rainfed","2021",0.92,"0.92",,"million ha",27
+"2.5","Yield Per Hectare","Total","2017",4.01,"4.01",,"mt",27
+"2.5","Yield Per Hectare","Total","2018",3.97,"3.97",,"mt",27
+"2.5","Yield Per Hectare","Total","2019",4.04,"4.04",,"mt",27
+"2.5","Yield Per Hectare","Total","2020",4.09,"4.09",,"mt",27
+"2.5","Yield Per Hectare","Total","2021",4.15,"4.15",,"mt",27
+"2.5","Yield Per Hectare","Irrigated","2017",4.42,"4.42",,"mt",27
+"2.5","Yield Per Hectare","Irrigated","2018",4.37,"4.37",,"mt",27
+"2.5","Yield Per Hectare","Irrigated","2019",4.43,"4.43",,"mt",27
+"2.5","Yield Per Hectare","Irrigated","2020",4.48,"4.48",,"mt",27
+"2.5","Yield Per Hectare","Irrigated","2021",4.53,"4.53",,"mt",27
+"2.5","Yield Per Hectare","Rainfed","2017",3.11,"3.11",,"mt",27
+"2.5","Yield Per Hectare","Rainfed","2018",3.12,"3.12",,"mt",27
+"2.5","Yield Per Hectare","Rainfed","2019",3.13,"3.13",,"mt",27
+"2.5","Yield Per Hectare","Rainfed","2020",3.22,"3.22",,"mt",27
+"2.5","Yield Per Hectare","Rainfed","2021",3.31,"3.31",,"mt",27
+"2.5","Yield Per Hectare","January-June","2017",4.09,"4.09",,"mt",27
+"2.5","Yield Per Hectare","January-June","2018",4.1,"4.10",,"mt",27
+"2.5","Yield Per Hectare","January-June","2019",4,"4.00",,"mt",27
+"2.5","Yield Per Hectare","January-June","2020",4.08,"4.08",,"mt",27
+"2.5","Yield Per Hectare","January-June","2021",4.2,"4.20",,"mt",27
+"2.5","Yield Per Hectare","January-June > Irrigated","2017",4.52,"4.52",,"mt",27
+"2.5","Yield Per Hectare","January-June > Irrigated","2018",4.54,"4.54",,"mt",27
+"2.5","Yield Per Hectare","January-June > Irrigated","2019",4.42,"4.42",,"mt",27
+"2.5","Yield Per Hectare","January-June > Irrigated","2020",4.51,"4.51",,"mt",27
+"2.5","Yield Per Hectare","January-June > Irrigated","2021",4.57,"4.57",,"mt",27
+"2.5","Yield Per Hectare","January-June > Rainfed","2017",2.87,"2.87",,"mt",27
+"2.5","Yield Per Hectare","January-June > Rainfed","2018",2.86,"2.86",,"mt",27
+"2.5","Yield Per Hectare","January-June > Rainfed","2019",2.75,"2.75",,"mt",27
+"2.5","Yield Per Hectare","January-June > Rainfed","2020",2.92,"2.92",,"mt",27
+"2.5","Yield Per Hectare","January-June > Rainfed","2021",3.16,"3.16",,"mt",27
+"2.5","Yield Per Hectare","July-December","2017",3.94,"3.94",,"mt",27
+"2.5","Yield Per Hectare","July-December","2018",3.87,"3.87",,"mt",27
+"2.5","Yield Per Hectare","July-December","2019",4.08,"4.08",,"mt",27
+"2.5","Yield Per Hectare","July-December","2020",4.09,"4.09",,"mt",27
+"2.5","Yield Per Hectare","July-December","2021",4.12,"4.12",,"mt",27
+"2.5","Yield Per Hectare","July-December > Irrigated","2017",4.33,"4.33",,"mt",27
+"2.5","Yield Per Hectare","July-December > Irrigated","2018",4.21,"4.21",,"mt",27
+"2.5","Yield Per Hectare","July-December > Irrigated","2019",4.45,"4.45",,"mt",27
+"2.5","Yield Per Hectare","July-December > Irrigated","2020",4.45,"4.45",,"mt",27
+"2.5","Yield Per Hectare","July-December > Irrigated","2021",4.49,"4.49",,"mt",27
+"2.5","Yield Per Hectare","July-December > Rainfed","2017",3.25,"3.25",,"mt",27
+"2.5","Yield Per Hectare","July-December > Rainfed","2018",3.27,"3.27",,"mt",27
+"2.5","Yield Per Hectare","July-December > Rainfed","2019",3.35,"3.35",,"mt",27
+"2.5","Yield Per Hectare","July-December > Rainfed","2020",3.4,"3.40",,"mt",27
+"2.5","Yield Per Hectare","July-December > Rainfed","2021",3.4,"3.40",,"mt",27

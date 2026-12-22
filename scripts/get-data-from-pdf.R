@@ -1,17 +1,20 @@
 #!/usr/bin/env Rscript
 
-# Extract cleaned, tidy tables from the PSA Selected Statistics on Agriculture 2020 PDF.
-# Scope: Tables 2.1-2.5 (including 2.4a).
-# Usage: Rscript scripts/get-data-from-pdf.R [table_id ...]
+# Extract cleaned, tidy tables from PSA Selected Statistics on Agriculture PDFs.
+# Scope:
+#   - ssa2020 (SA 2020): Tables 2.1-2.5 (including 2.4a), 2015-2019.
+#   - ssaf2022 (SAF 2022): Tables 2.1-2.5, 2017-2021.
+# Usage: Rscript scripts/get-data-from-pdf.R [--source ssa2020|ssaf2022] [table_id ...]
 
 options(java.parameters = "-Xmx256m")
 suppressPackageStartupMessages(library(tabulapdf))
 
-PDF_PATH <- "data/raw/2_SSA2020_final_signed.pdf"
-OUT_DIR <- "data/clean/ssa2020"
+PDF_PATH_SSA2020 <- "data/raw/2_SSA2020_final_signed.pdf"
+PDF_PATH_SSAF2022 <- "data/raw/%28ons-cleared%29_SSAF%202022%20as%20of%2030082022_ONS-signed.pdf"
 
 VALUE_SYMBOLS <- c("a/", "-", "---", "..", "\u2014", "\u2013")
 YEAR_HEADER <- "Item 2015 2016 2017 2018 2019"
+YEAR_HEADER_SSAF2022 <- "Item 2017 2018 2019 2020 2021"
 TIDY_COLUMNS <- c(
   "table_id", "row_group", "item", "column",
   "value", "value_raw", "flag", "unit", "source_page"
@@ -46,7 +49,7 @@ GROUPED_25_ITEMS <- c(
   "July-December", "July-December > Irrigated", "July-December > Rainfed"
 )
 
-MANIFEST <- list(
+SSA2020_MANIFEST <- list(
   list(
     table_id = "2.1",
     title = "Table 2.1 Crops: Volume of Production, Philippines, 2015-2019",
@@ -137,6 +140,103 @@ MANIFEST <- list(
   )
 )
 
+SSAF2022_CROP_ITEMS <- CROP_ITEMS[CROP_ITEMS != "Total"]
+
+SSAF2022_MANIFEST <- list(
+  list(
+    table_id = "2.1",
+    title = "Table 2.1 Volume of Production for Selected Crops, Philippines, 2017-2021",
+    section = "Crops Statistics",
+    pages = 22L,
+    parse_mode = "years",
+    columns = c("2017", "2018", "2019", "2020", "2021"),
+    header_line = "Crop 2017 2018 2019 2020 2021",
+    start_pattern = "^Crop 2017 2018 2019 2020 2021$",
+    end_pattern = "^Source: PSA$",
+    expected_items = SSAF2022_CROP_ITEMS,
+    expected_unit = "'000 mt"
+  ),
+  list(
+    table_id = "2.2",
+    title = "Table 2.2 Area Planted/Harvested for Selected Crops, 1/ Philippines, 2017-2021",
+    section = "Crops Statistics",
+    pages = 23L,
+    parse_mode = "years",
+    columns = c("2017", "2018", "2019", "2020", "2021"),
+    header_line = "Crop 2017 2018 2019 2020 2021",
+    start_pattern = "^Crop 2017 2018 2019 2020 2021$",
+    end_pattern = "^Source: PSA$",
+    expected_items = SSAF2022_CROP_ITEMS,
+    expected_unit = "'000 has"
+  ),
+  list(
+    table_id = "2.3",
+    title = "Table 2.3 Value of Crop Production at Current Prices, Philippines, 2017-2021",
+    section = "Crops Statistics",
+    pages = 24L,
+    parse_mode = "years",
+    columns = c("2017", "2018", "2019", "2020", "2021"),
+    header_line = "Commodity 2017 2018 2019 2020 2021",
+    start_pattern = "^Commodity 2017 2018 2019 2020 2021$",
+    end_pattern = "^Source: PSA$",
+    expected_items = SSAF2022_CROP_ITEMS,
+    expected_unit = "million pesos, at current prices"
+  ),
+  list(
+    table_id = "2.4",
+    title = "Table 2.4 Percent Distribution of Major Crops Production by Region, Philippines, 2021",
+    section = "Crops Statistics",
+    pages = c(25L, 26L),
+    parse_mode = "region",
+    columns = c(
+      "Palay", "Corn", "Coconut", "Sugarcane",
+      "Banana", "Pineapple", "Coffee", "Mango"
+    ),
+    start_pattern = "^Philippines",
+    include_start = TRUE,
+    end_pattern = "^Source: PSA$",
+    expected_items = REGION_ITEMS,
+    expected_units = c("'000 mt", "%"),
+    fixups = character(),
+    fragments = list(
+      list(
+        page = 25L,
+        title = "Table 2.4 Percent Distribution of Major Crops Production by Region, Philippines, 2021",
+        header_line = "Region Palay Corn Coconut Sugarcane",
+        columns = c("Palay", "Corn", "Coconut", "Sugarcane"),
+        line_fixups = c(
+          "MIMAROPA Region 6.1 1.4 5.5 - -" = "MIMAROPA Region 6.1 1.4 5.5 -"
+        )
+      ),
+      list(
+        page = 26L,
+        title = "Table 2.4 Percent Distribution of Major Crops \u2026 (Continued)",
+        header_line = "Region Banana Pineapple Coffee Mango",
+        columns = c("Banana", "Pineapple", "Coffee", "Mango")
+      )
+    )
+  ),
+  list(
+    table_id = "2.5",
+    title = "Table 2.5 Palay: Production, Area Harvested, and Yield Per Hectare, by Ecosystem, and Semester, Philippines, 2017-2021",
+    section = "Crops Statistics",
+    pages = 27L,
+    parse_mode = "grouped_years",
+    columns = c("2017", "2018", "2019", "2020", "2021"),
+    header_line = YEAR_HEADER_SSAF2022,
+    start_pattern = "^Item 2017 2018 2019 2020 2021$",
+    end_pattern = "^Source: PSA$",
+    groups = list(
+      list(header = "Production (million mt)", name = "Production", unit = "million mt", n_rows = 9L),
+      list(header = "Area Harvested (million ha)", name = "Area Harvested", unit = "million ha", n_rows = 9L),
+      list(header = "Yield Per Hectare (mt)", name = "Yield Per Hectare", unit = "mt", n_rows = 9L)
+    ),
+    group_src = GROUPED_25_SRC,
+    group_items = GROUPED_25_ITEMS,
+    expected_units = c("million mt", "million ha", "mt")
+  )
+)
+
 normalize_line <- function(x) {
   x <- gsub("\u00a0", " ", x, fixed = TRUE)
   trimws(gsub("[[:space:]]+", " ", x))
@@ -149,23 +249,38 @@ read_page_lines <- function(pdf, page) {
   lines[nzchar(lines)]
 }
 
+table_ctx <- function(spec, pages = spec$pages) {
+  sprintf("Table %s (p%s)", spec$table_id, paste(pages, collapse = ", "))
+}
+
 extract_data_lines <- function(lines, spec) {
+  ctx <- table_ctx(spec)
   start <- which(grepl(spec$start_pattern, lines, perl = TRUE))
   if (length(start) != 1) {
-    stop(sprintf("Table %s (p%d): expected 1 data start match, found %d",
-      spec$table_id, spec$pages, length(start)), call. = FALSE)
+    stop(sprintf("%s: expected 1 data start match, found %d",
+      ctx, length(start)), call. = FALSE)
   }
   ends <- which(grepl(spec$end_pattern, lines, perl = TRUE) & seq_along(lines) > start)
   if (length(ends) < 1) {
-    stop(sprintf("Table %s (p%d): could not find data end pattern '%s'",
-      spec$table_id, spec$pages, spec$end_pattern), call. = FALSE)
+    stop(sprintf("%s: could not find data end pattern '%s'",
+      ctx, spec$end_pattern), call. = FALSE)
   }
   first <- if (isTRUE(spec$include_start)) start else start + 1L
   idx <- seq.int(first, ends[1] - 1L)
   dat <- lines[idx]
   # Drop wrapped footnotes such as "1/ ..." and "a/ Less than ...".
   dat <- dat[!grepl("^([0-9]+|[a-zA-Z])/\\s", dat)]
-  dat[nzchar(dat)]
+  dat <- dat[nzchar(dat)]
+  if (!is.null(spec$line_fixups)) {
+    for (old in names(spec$line_fixups)) {
+      hit <- which(dat == old)
+      if (length(hit) < 1) {
+        stop(sprintf("%s: line fixup target not found: '%s'", ctx, old), call. = FALSE)
+      }
+      dat[hit] <- unname(spec$line_fixups[[old]])
+    }
+  }
+  dat
 }
 
 parse_value <- function(tok, ctx) {
@@ -202,7 +317,7 @@ parse_year_tokens <- function(header_line, spec, ctx) {
 }
 
 validate_header <- function(lines, spec) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, spec$pages)
+  ctx <- table_ctx(spec)
   found <- which(lines == spec$header_line)
   if (length(found) < 1) {
     stop(sprintf("%s: column header line not found: '%s'", ctx, spec$header_line), call. = FALSE)
@@ -234,7 +349,7 @@ make_row <- function(table_id, row_group, item, column, value, value_raw, flag, 
 }
 
 parse_years_table <- function(lines, spec, page, column_flags = NULL) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, page)
+  ctx <- table_ctx(spec, page)
   if (length(lines) != length(spec$expected_items)) {
     stop(sprintf("%s: expected %d data rows, found %d", ctx, length(spec$expected_items), length(lines)), call. = FALSE)
   }
@@ -268,7 +383,7 @@ parse_years_table <- function(lines, spec, page, column_flags = NULL) {
 }
 
 parse_region_table <- function(lines, spec, page) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, page)
+  ctx <- table_ctx(spec, page)
   if (length(lines) != length(spec$expected_items)) {
     stop(sprintf("%s: expected %d data rows, found %d", ctx, length(spec$expected_items), length(lines)), call. = FALSE)
   }
@@ -289,6 +404,10 @@ parse_region_table <- function(lines, spec, page) {
       item <- "Philippines"
       row_group <- "Production"
       unit <- "'000 mt"
+    } else if (label %in% REGION_GROUP_ITEMS) {
+      item <- label
+      row_group <- "Percentage distribution"
+      unit <- "%"
     } else if (grepl("\\s+\\(%\\)$", label)) {
       item <- sub("\\s+\\(%\\)$", "", label)
       row_group <- "Percentage distribution"
@@ -327,7 +446,7 @@ parse_region_table <- function(lines, spec, page) {
 }
 
 parse_grouped_years_table <- function(lines, spec, page, column_flags = NULL) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, page)
+  ctx <- table_ctx(spec, page)
   k <- length(spec$columns)
   if (is.null(column_flags)) column_flags <- rep(NA_character_, k)
   group_headers <- vapply(spec$groups, `[[`, character(1), "header")
@@ -394,8 +513,8 @@ parse_grouped_years_table <- function(lines, spec, page, column_flags = NULL) {
   do.call(rbind, out)
 }
 
-parse_table <- function(pdf, spec) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, spec$pages)
+parse_single_page_table <- function(pdf, spec) {
+  ctx <- table_ctx(spec)
   lines <- read_page_lines(pdf, spec$pages)
 
   page_text <- paste(lines, collapse = " ")
@@ -421,8 +540,26 @@ parse_table <- function(pdf, spec) {
   df
 }
 
+parse_table <- function(pdf, spec) {
+  if (is.null(spec$fragments)) {
+    return(parse_single_page_table(pdf, spec))
+  }
+  parts <- lapply(spec$fragments, function(fragment) {
+    frag_spec <- spec
+    frag_spec$fragments <- NULL
+    for (nm in names(fragment)) {
+      frag_spec[[nm]] <- fragment[[nm]]
+    }
+    frag_spec$pages <- fragment$page
+    parse_single_page_table(pdf, frag_spec)
+  })
+  df <- do.call(rbind, parts)
+  rownames(df) <- NULL
+  df
+}
+
 validate_table <- function(df, spec) {
-  ctx <- sprintf("Table %s (p%d)", spec$table_id, spec$pages)
+  ctx <- table_ctx(spec)
   expected_rows <- if (spec$parse_mode == "grouped_years") {
     sum(vapply(spec$groups, `[[`, integer(1), "n_rows"))
   } else {
@@ -483,7 +620,7 @@ assert_cell <- function(df, table_id, row_group, item, column, expected, flag = 
   invisible(TRUE)
 }
 
-run_known_value_checks <- function(all_df) {
+run_known_value_checks_ssa2020 <- function(all_df) {
   checks <- list(
     list("2.1", NA_character_, "Total", "2015", 84324.6, NULL),
     list("2.1", NA_character_, "Palay", "2019", 18814.8, NULL),
@@ -544,6 +681,67 @@ run_known_value_checks <- function(all_df) {
   invisible(TRUE)
 }
 
+run_known_value_checks_ssaf2022 <- function(all_df) {
+  checks <- list(
+    list("2.1", NA_character_, "Palay", "2017", 19276.3, NULL),
+    list("2.1", NA_character_, "Corn", "2020", 8118.5, NULL),
+    list("2.1", NA_character_, "Palay", "2021", 19960.2, NULL),
+    list("2.1", NA_character_, "Other Crops", "2021", 3446.4, NULL),
+    list("2.2", NA_character_, "Palay", "2021", 4805.1, NULL),
+    list("2.2", NA_character_, "Other Crops", "2019", 408.6, NULL),
+    list("2.3", NA_character_, "Palay", "2019", 314445.6, NULL),
+    list("2.3", NA_character_, "Palay", "2021", 332769.0, NULL),
+    list("2.3", NA_character_, "Mango", "2018", 27032.9, NULL),
+    list("2.4", "Production", "Philippines", "Palay", 19960.2, NULL),
+    list("2.4", "Production", "Philippines", "Corn", 8300.3, NULL),
+    list("2.4", "Production", "Philippines", "Coconut", 14717.3, NULL),
+    list("2.4", "Production", "Philippines", "Sugarcane", 26277.4, NULL),
+    list("2.4", "Production", "Philippines", "Banana", 9091.3, NULL),
+    list("2.4", "Production", "Philippines", "Pineapple", 2860.2, NULL),
+    list("2.4", "Production", "Philippines", "Coffee", 60.6, NULL),
+    list("2.4", "Production", "Philippines", "Mango", 741.7, NULL),
+    list("2.4", "Percentage distribution", "MIMAROPA Region", "Sugarcane", NA_real_, "-"),
+    list("2.5", "Production", "Total", "2021", 19.96, NULL),
+    list("2.5", "Area Harvested", "Total", "2021", 4.81, NULL),
+    list("2.5", "Yield Per Hectare", "Total", "2021", 4.15, NULL)
+  )
+  present <- unique(all_df$table_id)
+  for (chk in checks) {
+    if (!chk[[1]] %in% present) next
+    assert_cell(all_df, chk[[1]], chk[[2]], chk[[3]], chk[[4]], chk[[5]], chk[[6]])
+  }
+
+  # 2.4 Philippines 2021 production totals should match Table 2.1 2021 values.
+  if (all(c("2.4", "2.1") %in% present)) {
+    crops <- unique(all_df$column[all_df$table_id == "2.4"])
+    for (crop in crops) {
+      ph <- get_cell(all_df, "2.4", "Production", "Philippines", crop)$value
+      ref <- get_cell(all_df, "2.1", NA_character_, crop, "2021")$value
+      if (!isTRUE(all.equal(ph, ref, tolerance = 1e-8))) {
+        stop(sprintf("Cross-table check failed: table 2.4 Philippines %s = %s, but Table 2.1 %s 2021 = %s",
+          crop, format(ph), crop, format(ref)), call. = FALSE)
+      }
+    }
+  }
+
+  # Region percentage distributions should sum to about 100 per crop (leaf regions only).
+  if ("2.4" %in% present) {
+    sub <- all_df[
+      all_df$table_id == "2.4" &
+        all_df$row_group == "Percentage distribution" &
+        !(all_df$item %in% REGION_GROUP_ITEMS),
+    ]
+    for (col in unique(sub$column)) {
+      total <- sum(sub$value[sub$column == col], na.rm = TRUE)
+      if (abs(total - 100) > 0.5) {
+        stop(sprintf("Percentage sum check failed: table 2.4 column %s leaf-region sum = %.2f (expected ~100 +/- 0.5)",
+          col, total), call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 summarize_table <- function(df, spec) {
   data.frame(
     table_id = spec$table_id,
@@ -562,27 +760,78 @@ summarize_table <- function(df, spec) {
   )
 }
 
-main <- function() {
-  if (!file.exists(PDF_PATH)) {
-    stop(sprintf("PDF not found: %s (run from the repository root)", PDF_PATH), call. = FALSE)
-  }
+SOURCES <- list(
+  ssa2020 = list(
+    label = "SSA 2020",
+    pdf_path = PDF_PATH_SSA2020,
+    out_dir = "data/clean/ssa2020",
+    all_file = "ssa2020_all.csv",
+    manifest = SSA2020_MANIFEST,
+    run_checks = run_known_value_checks_ssa2020
+  ),
+  ssaf2022 = list(
+    label = "SSAF 2022",
+    pdf_path = PDF_PATH_SSAF2022,
+    out_dir = "data/clean/ssaf2022",
+    all_file = "ssaf2022_all.csv",
+    manifest = SSAF2022_MANIFEST,
+    run_checks = run_known_value_checks_ssaf2022
+  )
+)
 
-  args <- commandArgs(trailingOnly = TRUE)
-  selected <- if (length(args) > 0) args else vapply(MANIFEST, `[[`, character(1), "table_id")
-  unknown <- setdiff(selected, vapply(MANIFEST, `[[`, character(1), "table_id"))
-  if (length(unknown) > 0) {
-    stop(sprintf("Unknown or unimplemented table id(s): %s", paste(unknown, collapse = ", ")), call. = FALSE)
+parse_cli_args <- function(args) {
+  source <- "ssa2020"
+  ids <- character()
+  i <- 1L
+  while (i <= length(args)) {
+    arg <- args[[i]]
+    if (arg == "--source") {
+      if (i == length(args)) {
+        stop("Option '--source' requires a value (ssa2020 or ssaf2022)", call. = FALSE)
+      }
+      source <- args[[i + 1L]]
+      i <- i + 2L
+    } else if (grepl("^--source=", arg)) {
+      source <- sub("^--source=", "", arg)
+      i <- i + 1L
+    } else if (grepl("^--", arg)) {
+      stop(sprintf("Unknown option: %s", arg), call. = FALSE)
+    } else {
+      ids <- c(ids, arg)
+      i <- i + 1L
+    }
   }
-  specs <- Filter(function(s) s$table_id %in% selected, MANIFEST)
+  if (!source %in% names(SOURCES)) {
+    stop(sprintf("Unknown source '%s' (available: %s)",
+      source, paste(names(SOURCES), collapse = ", ")), call. = FALSE)
+  }
+  cfg <- SOURCES[[source]]
+  table_ids <- vapply(cfg$manifest, `[[`, character(1), "table_id")
+  selected <- if (length(ids) > 0) ids else table_ids
+  unknown <- setdiff(selected, table_ids)
+  if (length(unknown) > 0) {
+    stop(sprintf("Unknown or unimplemented table id(s) for source '%s': %s",
+      source, paste(unknown, collapse = ", ")), call. = FALSE)
+  }
+  list(source = source, cfg = cfg, selected = selected)
+}
+
+main <- function() {
+  cli <- parse_cli_args(commandArgs(trailingOnly = TRUE))
+  cfg <- cli$cfg
+  if (!file.exists(cfg$pdf_path)) {
+    stop(sprintf("PDF not found: %s (run from the repository root)", cfg$pdf_path), call. = FALSE)
+  }
+  specs <- Filter(function(s) s$table_id %in% cli$selected, cfg$manifest)
 
   parsed <- vector("list", length(specs))
   for (i in seq_along(specs)) {
     spec <- specs[[i]]
-    df <- parse_table(PDF_PATH, spec)
+    df <- parse_table(cfg$pdf_path, spec)
     validate_table(df, spec)
     parsed[[i]] <- df
-    cat(sprintf("[%s] p%d: %d rows x %d columns = %d values (%d flagged)\n",
-      spec$table_id, spec$pages,
+    cat(sprintf("[%s] p%s: %d rows x %d columns = %d values (%d flagged)\n",
+      spec$table_id, paste(spec$pages, collapse = ","),
       nrow(unique(df[c("row_group", "item")])),
       length(unique(df$column)), nrow(df),
       sum(!is.na(df$flag) & nzchar(df$flag))))
@@ -591,22 +840,22 @@ main <- function() {
   all_df <- do.call(rbind, parsed)
   rownames(all_df) <- NULL
 
-  run_known_value_checks(all_df)
-  cat("Known-value, cross-table, and percentage-sum checks passed.\n")
+  cfg$run_checks(all_df)
+  cat(sprintf("[%s] Known-value, cross-table, and percentage-sum checks passed.\n", cli$source))
 
-  dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
+  dir.create(cfg$out_dir, recursive = TRUE, showWarnings = FALSE)
   for (i in seq_along(specs)) {
     spec <- specs[[i]]
-    out_file <- file.path(OUT_DIR, sprintf("table_%s.csv", spec$table_id))
+    out_file <- file.path(cfg$out_dir, sprintf("table_%s.csv", spec$table_id))
     write.csv(parsed[[i]][TIDY_COLUMNS], out_file, row.names = FALSE, na = "")
   }
 
   index_df <- do.call(rbind, Map(summarize_table, parsed, specs))
-  write.csv(index_df, file.path(OUT_DIR, "_index.csv"), row.names = FALSE, na = "")
-  write.csv(all_df[TIDY_COLUMNS], file.path(OUT_DIR, "ssa2020_all.csv"), row.names = FALSE, na = "")
+  write.csv(index_df, file.path(cfg$out_dir, "_index.csv"), row.names = FALSE, na = "")
+  write.csv(all_df[TIDY_COLUMNS], file.path(cfg$out_dir, cfg$all_file), row.names = FALSE, na = "")
 
-  cat(sprintf("Wrote %d table CSV(s), _index.csv, and ssa2020_all.csv to %s\n",
-    length(specs), OUT_DIR))
+  cat(sprintf("[%s] Wrote %d table CSV(s), _index.csv, and %s to %s\n",
+    cli$source, length(specs), cfg$all_file, cfg$out_dir))
   invisible(all_df)
 }
 

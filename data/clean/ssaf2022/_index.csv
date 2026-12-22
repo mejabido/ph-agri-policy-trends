@@ -1,0 +1,6 @@
+"table_id","title","section","source_pages","parse_mode","columns","n_rows","n_columns","n_values","n_flagged","units","output_file"
+"2.1","Table 2.1 Volume of Production for Selected Crops, Philippines, 2017-2021","Crops Statistics","22","years","2017; 2018; 2019; 2020; 2021",23,5,115,0,"'000 mt","table_2.1.csv"
+"2.2","Table 2.2 Area Planted/Harvested for Selected Crops, 1/ Philippines, 2017-2021","Crops Statistics","23","years","2017; 2018; 2019; 2020; 2021",23,5,115,0,"'000 has","table_2.2.csv"
+"2.3","Table 2.3 Value of Crop Production at Current Prices, Philippines, 2017-2021","Crops Statistics","24","years","2017; 2018; 2019; 2020; 2021",23,5,115,0,"million pesos, at current prices","table_2.3.csv"
+"2.4","Table 2.4 Percent Distribution of Major Crops Production by Region, Philippines, 2021","Crops Statistics","25,26","region","Palay; Corn; Coconut; Sugarcane; Banana; Pineapple; Coffee; Mango",20,8,160,9,"'000 mt; %","table_2.4.csv"
+"2.5","Table 2.5 Palay: Production, Area Harvested, and Yield Per Hectare, by Ecosystem, and Semester, Philippines, 2017-2021","Crops Statistics","27","grouped_years","2017; 2018; 2019; 2020; 2021",27,5,135,0,"million mt; million ha; mt","table_2.5.csv"
