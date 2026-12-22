@@ -4,6 +4,8 @@
 # Priority: SSAF 2022 for 2017-2021; SSA 2020 supplies 2015-2016 and its regional
 # cross-sections. Overlapping revisions are written to _revisions.csv.
 # Usage: Rscript scripts/merge-clean-data.R [table_id ...]
+# Full runs write to data/clean/combined/; subset runs write to
+# data/clean/combined/subsets/<table-ids>/ without touching canonical outputs.
 
 SSA2020_PATH <- "data/clean/ssa2020/ssa2020_all.csv"
 SSAF2022_PATH <- "data/clean/ssaf2022/ssaf2022_all.csv"
@@ -177,7 +179,8 @@ sort_canonical <- function(df) {
   df[order(rank_table, row_group_key, df$item, df$column, df$data_year), , drop = FALSE]
 }
 
-find_row <- function(df, table_id, item, column, data_year, row_group = NA_character_) {
+find_row <- function(df, table_id, item, column, data_year, row_group = NA_character_,
+                     lookup_label = "Lookup") {
   idx <- df$table_id == table_id &
     df$item == item &
     df$column == column &
@@ -189,26 +192,9 @@ find_row <- function(df, table_id, item, column, data_year, row_group = NA_chara
   }
   hit <- which(idx)
   if (length(hit) != 1L) {
-    stop(sprintf("Lookup failed for %s / %s / %s / %s / %s: found %d rows",
-      table_id, ifelse(is.na(row_group), "NA", row_group), item, column, data_year, length(hit)), call. = FALSE)
-  }
-  df[hit, , drop = FALSE]
-}
-
-find_revision <- function(df, table_id, item, column, data_year, row_group = NA_character_) {
-  idx <- df$table_id == table_id &
-    df$item == item &
-    df$column == column &
-    df$data_year == data_year
-  if (is.na(row_group)) {
-    idx <- idx & is.na(df$row_group)
-  } else {
-    idx <- idx & !is.na(df$row_group) & df$row_group == row_group
-  }
-  hit <- which(idx)
-  if (length(hit) != 1L) {
-    stop(sprintf("Revision lookup failed for %s / %s / %s / %s / %s: found %d rows",
-      table_id, ifelse(is.na(row_group), "NA", row_group), item, column, data_year, length(hit)), call. = FALSE)
+    stop(sprintf("%s failed for %s / %s / %s / %s / %s: found %d rows",
+      lookup_label, table_id, ifelse(is.na(row_group), "NA", row_group),
+      item, column, data_year, length(hit)), call. = FALSE)
   }
   df[hit, , drop = FALSE]
 }
@@ -216,11 +202,6 @@ find_revision <- function(df, table_id, item, column, data_year, row_group = NA_
 assert_true <- function(ok, msg) {
   if (!isTRUE(ok)) stop(msg, call. = FALSE)
   invisible(TRUE)
-}
-
-assert_value <- function(df, ...) {
-  row <- find_row(df, ...)
-  invisible(row)
 }
 
 validate_merged <- function(canonical, revisions, selected) {
@@ -328,19 +309,19 @@ validate_merged <- function(canonical, revisions, selected) {
   check_value("2.4a", "Philippines", "Pineapple", 2019L, 2747.9, "ssa2020", "Production")
 
   if ("2.2" %in% selected) {
-    rev <- find_revision(revisions, "2.2", "Other Crops", "2019", 2019L)
+    rev <- find_row(revisions, "2.2", "Other Crops", "2019", 2019L, lookup_label = "Revision lookup")
     assert_true(isTRUE(all.equal(rev$ssa2020_value, 413.7)) &&
       isTRUE(all.equal(rev$ssaf2022_value, 408.6)) && isTRUE(rev$changed),
       "Revision check failed for 2.2 Other Crops 2019")
   }
   if ("2.3" %in% selected) {
-    rev <- find_revision(revisions, "2.3", "Palay", "2019", 2019L)
+    rev <- find_row(revisions, "2.3", "Palay", "2019", 2019L, lookup_label = "Revision lookup")
     assert_true(isTRUE(all.equal(rev$ssa2020_value, 305045.6)) &&
       isTRUE(all.equal(rev$ssaf2022_value, 314445.6)) && isTRUE(rev$changed),
       "Revision check failed for 2.3 Palay 2019")
   }
   if ("2.5" %in% selected) {
-    rev <- find_revision(revisions, "2.5", "July-December > Irrigated", "2019", 2019L, "Yield Per Hectare")
+    rev <- find_row(revisions, "2.5", "July-December > Irrigated", "2019", 2019L, "Yield Per Hectare", lookup_label = "Revision lookup")
     assert_true(isTRUE(all.equal(rev$ssa2020_value, 4.36)) &&
       isTRUE(all.equal(rev$ssaf2022_value, 4.45)) && isTRUE(rev$changed),
       "Revision check failed for 2.5 Yield Per Hectare July-December > Irrigated 2019")
@@ -384,6 +365,13 @@ parse_cli_args <- function(args) {
 
 main <- function() {
   selected <- parse_cli_args(commandArgs(trailingOnly = TRUE))
+  ordered_selected <- TABLE_ORDER[TABLE_ORDER %in% selected]
+  is_subset <- !setequal(ordered_selected, TABLE_ORDER)
+  out_dir <- if (is_subset) {
+    file.path(OUT_DIR, "subsets", paste(ordered_selected, collapse = "_"))
+  } else {
+    OUT_DIR
+  }
 
   old_df <- prepare_source(read_tidy_csv(SSA2020_PATH), "ssa2020")
   new_df <- prepare_source(read_tidy_csv(SSAF2022_PATH), "ssaf2022")
@@ -413,10 +401,10 @@ main <- function() {
 
   index_df <- build_index(canonical, revisions)
 
-  dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
-  write.csv(canonical, file.path(OUT_DIR, COMBINED_FILE), row.names = FALSE, na = "")
-  write.csv(revisions, file.path(OUT_DIR, REVISIONS_FILE), row.names = FALSE, na = "")
-  write.csv(index_df, file.path(OUT_DIR, INDEX_FILE), row.names = FALSE, na = "")
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+  write.csv(canonical, file.path(out_dir, COMBINED_FILE), row.names = FALSE, na = "")
+  write.csv(revisions, file.path(out_dir, REVISIONS_FILE), row.names = FALSE, na = "")
+  write.csv(index_df, file.path(out_dir, INDEX_FILE), row.names = FALSE, na = "")
 
   for (tb in unique(index_df$table_id)) {
     row <- index_df[index_df$table_id == tb, , drop = FALSE]
@@ -424,7 +412,10 @@ main <- function() {
       tb, row$data_years, row$n_values, row$sources_used, row$n_revisions))
   }
   cat(sprintf("Merged data: %d values, %d revisions written to %s (%s, %s, %s)\n",
-    nrow(canonical), sum(revisions$changed), OUT_DIR, COMBINED_FILE, REVISIONS_FILE, INDEX_FILE))
+    nrow(canonical), sum(revisions$changed), out_dir, COMBINED_FILE, REVISIONS_FILE, INDEX_FILE))
+  if (is_subset) {
+    cat(sprintf("Subset run; canonical outputs in %s left unchanged.\n", OUT_DIR))
+  }
   cat("Validation checks passed.\n")
   invisible(canonical)
 }

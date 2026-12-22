@@ -5,6 +5,8 @@
 #   - ssa2020 (SA 2020): Tables 2.1-2.5 (including 2.4a), 2015-2019.
 #   - ssaf2022 (SAF 2022): Tables 2.1-2.5, 2017-2021.
 # Usage: Rscript scripts/get-data-from-pdf.R [--source ssa2020|ssaf2022] [table_id ...]
+# Full runs write to data/clean/<source>/; subset runs write to
+# data/clean/<source>/subsets/<table-ids>/ without touching canonical outputs.
 
 options(java.parameters = "-Xmx256m")
 suppressPackageStartupMessages(library(tabulapdf))
@@ -274,8 +276,9 @@ extract_data_lines <- function(lines, spec) {
   if (!is.null(spec$line_fixups)) {
     for (old in names(spec$line_fixups)) {
       hit <- which(dat == old)
-      if (length(hit) < 1) {
-        stop(sprintf("%s: line fixup target not found: '%s'", ctx, old), call. = FALSE)
+      if (length(hit) != 1) {
+        stop(sprintf("%s: expected 1 line matching fixup target, found %d: '%s'",
+          ctx, length(hit), old), call. = FALSE)
       }
       dat[hit] <- unname(spec$line_fixups[[old]])
     }
@@ -620,6 +623,52 @@ assert_cell <- function(df, table_id, row_group, item, column, expected, flag = 
   invisible(TRUE)
 }
 
+assert_known_values <- function(all_df, checks) {
+  present <- unique(all_df$table_id)
+  for (chk in checks) {
+    if (!chk[[1]] %in% present) next
+    assert_cell(all_df, chk[[1]], chk[[2]], chk[[3]], chk[[4]], chk[[5]], chk[[6]])
+  }
+  invisible(TRUE)
+}
+
+assert_region_philippines_matches <- function(all_df, table_ids, year) {
+  present <- unique(all_df$table_id)
+  for (tbl in table_ids) {
+    if (!all(c(tbl, "2.1") %in% present)) next
+    crops <- unique(all_df$column[all_df$table_id == tbl])
+    for (crop in crops) {
+      ph <- get_cell(all_df, tbl, "Production", "Philippines", crop)$value
+      ref <- get_cell(all_df, "2.1", NA_character_, crop, year)$value
+      if (!isTRUE(all.equal(ph, ref, tolerance = 1e-8))) {
+        stop(sprintf("Cross-table check failed: table %s Philippines %s = %s, but Table 2.1 %s %s = %s",
+          tbl, crop, format(ph), crop, year, format(ref)), call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
+assert_region_percentage_sums <- function(all_df, table_ids) {
+  present <- unique(all_df$table_id)
+  for (tbl in table_ids) {
+    if (!tbl %in% present) next
+    sub <- all_df[
+      all_df$table_id == tbl &
+        all_df$row_group == "Percentage distribution" &
+        !(all_df$item %in% REGION_GROUP_ITEMS),
+    ]
+    for (col in unique(sub$column)) {
+      total <- sum(sub$value[sub$column == col], na.rm = TRUE)
+      if (abs(total - 100) > 0.5) {
+        stop(sprintf("Percentage sum check failed: table %s column %s leaf-region sum = %.2f (expected ~100 +/- 0.5)",
+          tbl, col, total), call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 run_known_value_checks_ssa2020 <- function(all_df) {
   checks <- list(
     list("2.1", NA_character_, "Total", "2015", 84324.6, NULL),
@@ -642,42 +691,9 @@ run_known_value_checks_ssa2020 <- function(all_df) {
     list("2.5", "Area Harvested", "Total", "2019", 4.65, NULL),
     list("2.5", "Yield Per Hectare", "Total", "2015", 3.90, NULL)
   )
-  present <- unique(all_df$table_id)
-  for (chk in checks) {
-    if (!chk[[1]] %in% present) next
-    assert_cell(all_df, chk[[1]], chk[[2]], chk[[3]], chk[[4]], chk[[5]], chk[[6]])
-  }
-
-  # 2.4 / 2.4a Philippines production totals should match Table 2.1 crop production for 2019.
-  for (tbl in c("2.4", "2.4a")) {
-    if (!all(c(tbl, "2.1") %in% present)) next
-    crops <- unique(all_df$column[all_df$table_id == tbl])
-    for (crop in crops) {
-      ph <- get_cell(all_df, tbl, "Production", "Philippines", crop)$value
-      ref <- get_cell(all_df, "2.1", NA_character_, crop, "2019")$value
-      if (!isTRUE(all.equal(ph, ref, tolerance = 1e-8))) {
-        stop(sprintf("Cross-table check failed: table %s Philippines %s = %s, but Table 2.1 %s 2019 = %s",
-          tbl, crop, format(ph), crop, format(ref)), call. = FALSE)
-      }
-    }
-  }
-
-  # Region percentage distributions should sum to about 100 per crop (leaf regions only).
-  for (tbl in c("2.4", "2.4a")) {
-    if (!tbl %in% present) next
-    sub <- all_df[
-      all_df$table_id == tbl &
-        all_df$row_group == "Percentage distribution" &
-        !(all_df$item %in% REGION_GROUP_ITEMS),
-    ]
-    for (col in unique(sub$column)) {
-      total <- sum(sub$value[sub$column == col], na.rm = TRUE)
-      if (abs(total - 100) > 0.5) {
-        stop(sprintf("Percentage sum check failed: table %s column %s leaf-region sum = %.2f (expected ~100 +/- 0.5)",
-          tbl, col, total), call. = FALSE)
-      }
-    }
-  }
+  assert_known_values(all_df, checks)
+  assert_region_philippines_matches(all_df, c("2.4", "2.4a"), "2019")
+  assert_region_percentage_sums(all_df, c("2.4", "2.4a"))
   invisible(TRUE)
 }
 
@@ -705,40 +721,9 @@ run_known_value_checks_ssaf2022 <- function(all_df) {
     list("2.5", "Area Harvested", "Total", "2021", 4.81, NULL),
     list("2.5", "Yield Per Hectare", "Total", "2021", 4.15, NULL)
   )
-  present <- unique(all_df$table_id)
-  for (chk in checks) {
-    if (!chk[[1]] %in% present) next
-    assert_cell(all_df, chk[[1]], chk[[2]], chk[[3]], chk[[4]], chk[[5]], chk[[6]])
-  }
-
-  # 2.4 Philippines 2021 production totals should match Table 2.1 2021 values.
-  if (all(c("2.4", "2.1") %in% present)) {
-    crops <- unique(all_df$column[all_df$table_id == "2.4"])
-    for (crop in crops) {
-      ph <- get_cell(all_df, "2.4", "Production", "Philippines", crop)$value
-      ref <- get_cell(all_df, "2.1", NA_character_, crop, "2021")$value
-      if (!isTRUE(all.equal(ph, ref, tolerance = 1e-8))) {
-        stop(sprintf("Cross-table check failed: table 2.4 Philippines %s = %s, but Table 2.1 %s 2021 = %s",
-          crop, format(ph), crop, format(ref)), call. = FALSE)
-      }
-    }
-  }
-
-  # Region percentage distributions should sum to about 100 per crop (leaf regions only).
-  if ("2.4" %in% present) {
-    sub <- all_df[
-      all_df$table_id == "2.4" &
-        all_df$row_group == "Percentage distribution" &
-        !(all_df$item %in% REGION_GROUP_ITEMS),
-    ]
-    for (col in unique(sub$column)) {
-      total <- sum(sub$value[sub$column == col], na.rm = TRUE)
-      if (abs(total - 100) > 0.5) {
-        stop(sprintf("Percentage sum check failed: table 2.4 column %s leaf-region sum = %.2f (expected ~100 +/- 0.5)",
-          col, total), call. = FALSE)
-      }
-    }
-  }
+  assert_known_values(all_df, checks)
+  assert_region_philippines_matches(all_df, "2.4", "2021")
+  assert_region_percentage_sums(all_df, "2.4")
   invisible(TRUE)
 }
 
@@ -762,7 +747,6 @@ summarize_table <- function(df, spec) {
 
 SOURCES <- list(
   ssa2020 = list(
-    label = "SSA 2020",
     pdf_path = PDF_PATH_SSA2020,
     out_dir = "data/clean/ssa2020",
     all_file = "ssa2020_all.csv",
@@ -770,7 +754,6 @@ SOURCES <- list(
     run_checks = run_known_value_checks_ssa2020
   ),
   ssaf2022 = list(
-    label = "SSAF 2022",
     pdf_path = PDF_PATH_SSAF2022,
     out_dir = "data/clean/ssaf2022",
     all_file = "ssaf2022_all.csv",
@@ -823,6 +806,13 @@ main <- function() {
     stop(sprintf("PDF not found: %s (run from the repository root)", cfg$pdf_path), call. = FALSE)
   }
   specs <- Filter(function(s) s$table_id %in% cli$selected, cfg$manifest)
+  all_ids <- vapply(cfg$manifest, `[[`, character(1), "table_id")
+  is_subset <- !setequal(cli$selected, all_ids)
+  out_dir <- if (is_subset) {
+    file.path(cfg$out_dir, "subsets", paste(all_ids[all_ids %in% cli$selected], collapse = "_"))
+  } else {
+    cfg$out_dir
+  }
 
   parsed <- vector("list", length(specs))
   for (i in seq_along(specs)) {
@@ -843,19 +833,22 @@ main <- function() {
   cfg$run_checks(all_df)
   cat(sprintf("[%s] Known-value, cross-table, and percentage-sum checks passed.\n", cli$source))
 
-  dir.create(cfg$out_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   for (i in seq_along(specs)) {
     spec <- specs[[i]]
-    out_file <- file.path(cfg$out_dir, sprintf("table_%s.csv", spec$table_id))
+    out_file <- file.path(out_dir, sprintf("table_%s.csv", spec$table_id))
     write.csv(parsed[[i]][TIDY_COLUMNS], out_file, row.names = FALSE, na = "")
   }
 
   index_df <- do.call(rbind, Map(summarize_table, parsed, specs))
-  write.csv(index_df, file.path(cfg$out_dir, "_index.csv"), row.names = FALSE, na = "")
-  write.csv(all_df[TIDY_COLUMNS], file.path(cfg$out_dir, cfg$all_file), row.names = FALSE, na = "")
+  write.csv(index_df, file.path(out_dir, "_index.csv"), row.names = FALSE, na = "")
+  write.csv(all_df[TIDY_COLUMNS], file.path(out_dir, cfg$all_file), row.names = FALSE, na = "")
 
   cat(sprintf("[%s] Wrote %d table CSV(s), _index.csv, and %s to %s\n",
-    cli$source, length(specs), cfg$all_file, cfg$out_dir))
+    cli$source, length(specs), cfg$all_file, out_dir))
+  if (is_subset) {
+    cat(sprintf("[%s] Subset run; canonical outputs in %s left unchanged.\n", cli$source, cfg$out_dir))
+  }
   invisible(all_df)
 }
 

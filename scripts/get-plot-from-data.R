@@ -26,7 +26,12 @@ SOURCES <- list(
     all_data_path = "data/clean/combined/psa_crops_2015_2021.csv",
     index_path = "data/clean/combined/_index.csv",
     out_dir = "output/figures/combined",
-    publication = "Selected Statistics on Agriculture 2020 and Agriculture and Fisheries 2022 (merged)"
+    publication = "Selected Statistics on Agriculture 2020 and Agriculture and Fisheries 2022 (merged)",
+    caption = paste(
+      "Source: PSA, Selected Statistics on Agriculture 2020 and Agriculture and Fisheries 2022 (merged).",
+      "2015-2016 from SSA 2020; 2017-2021 from SSAF 2022 (overlapping years use revised SSAF values; see _revisions.csv).",
+      sep = "\n"
+    )
   )
 )
 
@@ -111,6 +116,13 @@ read_clean_data <- function(source_cfg) {
   )
   index <- readr::read_csv(source_cfg$index_path, show_col_types = FALSE)
   list(data = data, index = index)
+}
+
+source_caption <- function(source_cfg) {
+  if (!is.null(source_cfg$caption)) {
+    return(source_cfg$caption)
+  }
+  sprintf("Source: PSA, %s.", source_cfg$publication)
 }
 
 validate_inputs <- function(data, index, needed_tables) {
@@ -253,7 +265,7 @@ make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, sub
       subtitle = subtitle,
       x = "Year",
       y = y_label,
-      caption = sprintf("Source: PSA, %s.", source_cfg$publication)
+      caption = source_caption(source_cfg)
     ) +
     THEME_PLOT +
     theme(
@@ -335,7 +347,7 @@ plot_2_5 <- function(data, index, source_cfg) {
       subtitle = sprintf("Top-level series across %s, Philippines", year_range),
       x = "Year",
       y = "Value (unit per panel)",
-      caption = sprintf("Source: PSA, %s.", source_cfg$publication)
+      caption = source_caption(source_cfg)
     ) +
     THEME_PLOT +
     theme(
