@@ -10,6 +10,7 @@
 
 options(java.parameters = "-Xmx256m")
 suppressPackageStartupMessages(library(tabulapdf))
+source("scripts/shared-constants.R")
 
 PDF_PATH_SSA2020 <- "data/raw/2_SSA2020_final_signed.pdf"
 PDF_PATH_SSAF2022 <- "data/raw/%28ons-cleared%29_SSAF%202022%20as%20of%2030082022_ONS-signed.pdf"
@@ -22,13 +23,6 @@ TIDY_COLUMNS <- c(
   "value", "value_raw", "flag", "unit", "source_page"
 )
 
-CROP_ITEMS <- c(
-  "Total", "Palay", "Corn", "Banana", "Coconut", "Mango", "Sugarcane",
-  "Pineapple", "Cassava", "Rubber", "Sweet Potato", "Onion", "Eggplant",
-  "Coffee", "Tobacco", "Abaca", "Tomato", "Potato", "Ampalaya", "Cabbage",
-  "Calamansi", "Mongo", "Cacao", "Other Crops"
-)
-
 REGION_ITEMS <- c(
   "Philippines", "Luzon", "CAR", "Ilocos Region", "Cagayan Valley",
   "Central Luzon", "CALABARZON", "MIMAROPA Region", "Bicol Region",
@@ -37,7 +31,19 @@ REGION_ITEMS <- c(
   "SOCCSKSARGEN", "Caraga", "BARMM"
 )
 
-REGION_GROUP_ITEMS <- c("Luzon", "Visayas", "Mindanao")
+REGION_GROUPS <- list(
+  Luzon = c(
+    "CAR", "Ilocos Region", "Cagayan Valley", "Central Luzon",
+    "CALABARZON", "MIMAROPA Region", "Bicol Region"
+  ),
+  Visayas = c("Western Visayas", "Central Visayas", "Eastern Visayas"),
+  Mindanao = c(
+    "Zamboanga Peninsula", "Northern Mindanao", "Davao Region",
+    "SOCCSKSARGEN", "Caraga", "BARMM"
+  )
+)
+
+REGION_GROUP_ITEMS <- names(REGION_GROUPS)
 
 GROUPED_25_SRC <- c(
   "Total", "Irrigated", "Rainfed",
@@ -46,9 +52,9 @@ GROUPED_25_SRC <- c(
 )
 
 GROUPED_25_ITEMS <- c(
-  "Total", "Irrigated", "Rainfed",
-  "January-June", "January-June > Irrigated", "January-June > Rainfed",
-  "July-December", "July-December > Irrigated", "July-December > Rainfed"
+  PALAY_SERIES[1:3],
+  PALAY_SERIES[4], "January-June > Irrigated", "January-June > Rainfed",
+  PALAY_SERIES[5], "July-December > Irrigated", "July-December > Rainfed"
 )
 
 SSA2020_MANIFEST <- list(
@@ -272,7 +278,6 @@ extract_data_lines <- function(lines, spec) {
   dat <- lines[idx]
   # Drop wrapped footnotes such as "1/ ..." and "a/ Less than ...".
   dat <- dat[!grepl("^([0-9]+|[a-zA-Z])/\\s", dat)]
-  dat <- dat[nzchar(dat)]
   if (!is.null(spec$line_fixups)) {
     for (old in names(spec$line_fixups)) {
       hit <- which(dat == old)
@@ -659,10 +664,24 @@ assert_region_percentage_sums <- function(all_df, table_ids) {
         !(all_df$item %in% REGION_GROUP_ITEMS),
     ]
     for (col in unique(sub$column)) {
-      total <- sum(sub$value[sub$column == col], na.rm = TRUE)
+      vals <- sub$value[sub$column == col]
+      if (any(!is.na(vals) & (vals < 0 | vals > 100))) {
+        stop(sprintf("Percentage bounds check failed: table %s column %s has values outside [0, 100]",
+          tbl, col), call. = FALSE)
+      }
+      total <- sum(vals, na.rm = TRUE)
       if (abs(total - 100) > 0.5) {
         stop(sprintf("Percentage sum check failed: table %s column %s leaf-region sum = %.2f (expected ~100 +/- 0.5)",
           tbl, col, total), call. = FALSE)
+      }
+      for (grp in names(REGION_GROUPS)) {
+        grp_value <- get_cell(all_df, tbl, "Percentage distribution", grp, col)$value
+        leaf_values <- sub$value[sub$column == col & sub$item %in% REGION_GROUPS[[grp]]]
+        leaf_sum <- sum(leaf_values, na.rm = TRUE)
+        if (is.na(grp_value) || abs(grp_value - leaf_sum) > 0.5) {
+          stop(sprintf("Region group check failed: table %s column %s %s = %s, leaf sum = %.2f (expected +/- 0.5)",
+            tbl, col, grp, format(grp_value), leaf_sum), call. = FALSE)
+        }
       }
     }
   }
