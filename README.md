@@ -7,7 +7,7 @@ The pipeline currently covers Tables 2.1-2.5 from two PSA publications:
 - **Selected Statistics on Agriculture 2020** (SSA 2020): 2015-2019, including Table 2.4a.
 - **Selected Statistics on Agriculture and Fisheries 2022** (SSAF 2022): 2017-2021.
 
-Extracted values are kept in separate per-publication datasets and can be merged into a 2015-2021 series that preserves the differences between vintages where their years overlap.
+Extracted values are kept in separate per-publication datasets and can be merged into a 2015-2021 series; overlapping-year differences between vintages are recorded in `data/clean/combined/_revisions.csv`.
 
 ## Data sources and coverage
 
@@ -24,8 +24,10 @@ The raw PDFs are **not tracked in this repository** (`data/raw/` is ignored by g
 - `scripts/get-data-from-pdf.R` — extract Tables 2.1-2.5 from the PDFs into tidy CSVs with known-value, cross-table, and percentage-sum validation.
 - `scripts/merge-clean-data.R` — merge both clean sources into `data/clean/combined/` and write the revision audit.
 - `scripts/get-plot-from-data.R` — generate PNG figures for Tables 2.1, 2.3, and 2.5 from `ssa2020`, `ssaf2022`, or `combined`.
+- `scripts/shared-constants.R` — shared crop and Palay series definitions used by extraction and plotting.
+- `tests/smoke.R` — lightweight checks for tracked CSV counts, revisions, CLI errors, and subset behavior.
 - `data/clean/<source>/` — generated tidy CSVs, per-table indexes, and stacked `<source>_all.csv` files.
-- `output/figures/<source>/` — generated figures by source.
+- `output/figures/<source>/` — generated figures by source; descriptions are in `output/figures/README.md`.
 - `AGENTS.md` — local development notes (gitignored; not part of the published repository).
 
 ## Setup
@@ -66,9 +68,15 @@ Rscript scripts/get-plot-from-data.R --source combined 2.1 2.5
 
 Subset extraction and merge runs write to `data/clean/<source>/subsets/<table-ids>/` and do not overwrite the canonical output files. Unknown sources or table IDs exit with a non-zero status.
 
+Run the lightweight smoke checks with:
+
+```bash
+Rscript tests/smoke.R
+```
+
 ## Data model and merge policy
 
-Clean source CSVs use a tidy long schema: `table_id`, `row_group`, `item`, `column`, `value`, `value_raw`, `flag`, `unit`, and `source_page`. Source-specific `_index.csv` files describe each table; the combined `_index.csv` adds merged metadata such as years, sources, and revision counts.
+Clean source CSVs use a tidy long schema: `table_id`, `row_group`, `item`, `column`, `value`, `value_raw`, `flag`, `unit`, and `source_page`. Source-specific `_index.csv` files describe each table with source metadata (`section`, `source_pages`, `parse_mode`, `columns`, and `output_file`). The combined `_index.csv` uses a separate summary schema with `data_years`, `sources_used`, and `n_revisions` instead of those source-only fields.
 
 The combined dataset (`data/clean/combined/psa_crops_2015_2021.csv`) adds `source` and `data_year` and follows these rules:
 
@@ -83,7 +91,7 @@ The scripts validate extracted and merged outputs against known values, cross-ta
 
 ## Figures
 
-`scripts/get-plot-from-data.R` writes PNG figures to `output/figures/<source>/` for Tables 2.1, 2.3, and 2.5. Figures use black marks with distinct shapes and line types rather than colour, and Palay is highlighted with a heavier line and larger marker. Figures built from the merged dataset include a caption stating which publication supplies each year range.
+`scripts/get-plot-from-data.R` writes PNG figures to `output/figures/<source>/` for Tables 2.1, 2.3, and 2.5. Figures use black marks with distinct shapes and line types rather than colour, and Palay is highlighted with a heavier line and larger marker. Figures built from the merged dataset include a caption stating which publication supplies each year range. Figure descriptions for accessible use are listed in `output/figures/README.md`.
 
 ## Copyright and attribution: PSA source publications
 

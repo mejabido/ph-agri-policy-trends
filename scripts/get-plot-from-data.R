@@ -8,6 +8,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(ggplot2)
 })
+source("scripts/shared-constants.R")
 
 SOURCES <- list(
   ssa2020 = list(
@@ -41,21 +42,11 @@ TIDY_COLUMNS <- c(
 )
 INDEX_COLUMNS <- c("table_id", "title", "units")
 PLOT_IDS <- c("2.1", "2.3", "2.5")
-PALAY_SERIES <- c("Total", "Irrigated", "Rainfed", "January-June", "July-December")
 PALAY_PANELS <- c(
   "Production" = "Production\n(million mt)",
   "Area Harvested" = "Area Harvested\n(million ha)",
   "Yield Per Hectare" = "Yield Per Hectare\n(mt)"
 )
-TOP_CROPS <- c("Sugarcane", "Palay", "Coconut", "Banana", "Corn")
-MERGED_CROPS <- c(
-  "Pineapple", "Cassava", "Mango", "Sweet Potato", "Rubber",
-  "Eggplant", "Tomato", "Onion", "Cabbage", "Calamansi", "Potato",
-  "Ampalaya", "Abaca", "Coffee", "Tobacco", "Mongo", "Cacao"
-)
-MERGED_ITEM <- sprintf("Other named crops (%d)", length(MERGED_CROPS))
-OTHER_CROPS_ITEM <- "Other Crops"
-OTHER_CROPS_LABEL <- "Other crops"
 SERIES_SHAPES <- setNames(
   c(16, 17, 15, 18, 8, 4, 0),
   c("Palay", "Sugarcane", "Coconut", "Banana", "Corn", MERGED_ITEM, OTHER_CROPS_LABEL)
@@ -198,11 +189,15 @@ make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, sub
   minor_data <- crop_data %>% filter(item %in% MERGED_CROPS)
   other_data <- crop_data %>% filter(item == OTHER_CROPS_ITEM)
 
-  minor_counts <- minor_data %>% count(year)
-  if (nrow(minor_counts) == 0 || any(minor_counts$n != length(MERGED_CROPS))) {
+  expected_years <- sort(unique(crop_data$year))
+  expected_minor <- sort(MERGED_CROPS)
+  minor_years <- split(minor_data$item, minor_data$year)
+  if (length(minor_years) == 0 ||
+      !setequal(as.integer(names(minor_years)), expected_years) ||
+      any(!vapply(minor_years, function(items) identical(sort(items), expected_minor), logical(1)))) {
     stop(sprintf(
-      "%s: expected %d minor crop values per year for merged series, found %s",
-      ctx, length(MERGED_CROPS), paste(unique(minor_counts$n), collapse = ", ")
+      "%s: expected exactly %d named minor crop values per year, found %s",
+      ctx, length(MERGED_CROPS), paste(unique(minor_data$year), collapse = ", ")
     ), call. = FALSE)
   }
 
@@ -210,18 +205,11 @@ make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, sub
     group_by(year) %>%
     summarise(value = sum(value), .groups = "drop") %>%
     mutate(series = MERGED_ITEM)
-  expected_minor <- minor_data %>%
-    group_by(year) %>%
-    summarise(expected = sum(value), .groups = "drop")
-  merged_check <- left_join(minor_agg, expected_minor, by = "year")
-  if (nrow(merged_check) != nrow(minor_agg) ||
-      anyNA(merged_check$expected) ||
-      !isTRUE(all.equal(merged_check$value, merged_check$expected))) {
-    stop(sprintf("%s: merged minor-crop series did not match sum of component crops", ctx), call. = FALSE)
-  }
 
   other_counts <- other_data %>% count(year)
-  if (nrow(other_counts) == 0 || any(other_counts$n != 1L)) {
+  if (nrow(other_counts) == 0 ||
+      !setequal(other_counts$year, expected_years) ||
+      any(other_counts$n != 1L)) {
     stop(sprintf("%s: expected exactly 1 Other Crops value per year", ctx), call. = FALSE)
   }
 
