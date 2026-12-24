@@ -24,6 +24,7 @@ The raw PDFs are **not tracked in this repository** (`data/raw/` is ignored by g
 - `scripts/get-data-from-pdf.R` — extract Tables 2.1-2.5 from the PDFs into tidy CSVs with known-value, cross-table, and percentage-sum validation.
 - `scripts/merge-clean-data.R` — merge both clean sources into `data/clean/combined/` and write the revision audit.
 - `scripts/get-plot-from-data.R` — generate PNG figures for Tables 2.1, 2.3, and 2.5 from `ssa2020`, `ssaf2022`, or `combined`.
+- `scripts/get-exploratory-plots.R` — generate exploratory Palay figures for Rice Tariffication Law (RTL) context from the combined dataset; descriptive only, no causal test.
 - `scripts/shared-constants.R` — shared crop and Palay series definitions used by extraction and plotting.
 - `tests/smoke.R` — lightweight checks for tracked CSV counts, revisions, CLI errors, and subset behavior.
 - `data/clean/<source>/` — generated tidy CSVs, per-table indexes, and stacked `<source>_all.csv` files.
@@ -56,6 +57,9 @@ Rscript scripts/merge-clean-data.R
 Rscript scripts/get-plot-from-data.R
 Rscript scripts/get-plot-from-data.R --source ssaf2022
 Rscript scripts/get-plot-from-data.R --source combined
+
+# Exploratory Palay/RTL context figures from combined data
+Rscript scripts/get-exploratory-plots.R
 ```
 
 Optional trailing table IDs filter a run, for example:
@@ -92,6 +96,8 @@ The scripts validate extracted and merged outputs against known values, cross-ta
 ## Figures
 
 `scripts/get-plot-from-data.R` writes PNG figures to `output/figures/<source>/` for Tables 2.1, 2.3, and 2.5. Figures use black marks with distinct shapes and line types rather than colour, and Palay is highlighted with a heavier line and larger marker. Figures built from the merged dataset include a caption stating which publication supplies each year range. Figure descriptions for accessible use are listed in `output/figures/README.md`.
+
+`scripts/get-exploratory-plots.R` writes seven additional Palay/RTL context figures to `output/figures/combined/` using the merged 2015-2021 data. These are descriptive only: seven annual points cannot support a causal break test. Each figure labels 2019 as a partial implementation year (RTL took effect March 2019), notes COVID-19 and weather confounds in 2020-2021, and states that overlapping years use SSAF 2022 revisions.
 
 ## Copyright and attribution: PSA source publications
 

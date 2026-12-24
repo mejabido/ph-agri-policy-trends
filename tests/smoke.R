@@ -85,6 +85,24 @@ main <- function() {
     "merge CLI accepted unknown table ID")
   check(run_rscript(c("scripts/get-plot-from-data.R", "--source", "not-a-source")) != 0L,
     "plot CLI accepted unknown source")
+  check(run_rscript(c("scripts/get-exploratory-plots.R", "unexpected")) != 0L,
+    "exploratory plot CLI accepted unknown argument")
+  check(run_rscript(c("scripts/get-exploratory-plots.R")) == 0L,
+    "exploratory plot script failed")
+  exploratory_files <- c(
+    "fig_palay_indexed_trends.png",
+    "fig_palay_pre_post_means.png",
+    "fig_palay_ecosystem_shares.png",
+    "fig_palay_semester_shares.png",
+    "fig_palay_implied_unit_value.png",
+    "fig_palay_vs_crops_change.png",
+    "fig_palay_vintage_revisions.png"
+  )
+  for (file in exploratory_files) {
+    path <- file.path("output/figures/combined", file)
+    check(file.exists(path) && file.info(path)$size > 0,
+      sprintf("exploratory figure missing or empty: %s", path))
+  }
 
   canonical_paths <- c(
     "data/clean/combined/psa_crops_2015_2021.csv",
