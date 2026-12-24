@@ -2,55 +2,48 @@
 
 Tools and tidy data for extracting, merging, and plotting Philippine crop statistics from Philippine Statistics Authority (PSA) publications.
 
-The pipeline currently covers Tables 2.1-2.5 from two PSA publications:
+## Project overview
+
+This R project covers Tables 2.1-2.5 from two PSA publications:
 
 - **Selected Statistics on Agriculture 2020** (SSA 2020): 2015-2019, including Table 2.4a.
 - **Selected Statistics on Agriculture and Fisheries 2022** (SSAF 2022): 2017-2021.
 
-Extracted values are kept in separate per-publication datasets and can be merged into a 2015-2021 series; overlapping-year differences between vintages are recorded in `data/clean/combined/_revisions.csv`.
+The pipeline extracts borderless PDF tables into tidy long CSVs (`table_id`, `row_group`, `item`, `column`, `value`, `value_raw`, `flag`, `unit`, `source_page`), keeps each publication as a separate dataset, and merges them into a 2015-2021 series. SSAF 2022 takes precedence for 2017-2021; SSA 2020 supplies 2015-2016 and the 2019 regional cross-section. Overlapping 2017-2019 differences are preserved in `data/clean/combined/_revisions.csv`. Validation checks run before outputs are written.
 
-## Data sources and coverage
+## Installation
 
-| Source ID | Publication | Raw PDF location | Years | Tables |
-| --- | --- | --- | --- | --- |
-| `ssa2020` | PSA, *Selected Statistics on Agriculture 2020* (ISSN 2012-0362) | `data/raw/2_SSA2020_final_signed.pdf` | 2015-2019 | 2.1, 2.2, 2.3, 2.4, 2.4a, 2.5 |
-| `ssaf2022` | PSA, *Selected Statistics on Agriculture and Fisheries 2022* | `data/raw/%28ons-cleared%29_SSAF%202022%20as%20of%2030082022_ONS-signed.pdf` | 2017-2021 | 2.1, 2.2, 2.3, 2.4, 2.5 |
-| `combined` | Merged series built from the two sources above | — | 2015-2021 (plus regional snapshots) | 2.1, 2.2, 2.3, 2.4, 2.4a, 2.5 |
+Requirements:
 
-The raw PDFs are **not tracked in this repository** (`data/raw/` is ignored by git). Place copies with the filenames above in `data/raw/` before running extraction.
+- R 4.6.2
+- Java/OpenJDK (required by `tabulapdf`/`rJava`)
+- `renv` packages recorded in `renv.lock`
 
-## Repository layout
+Restore packages from the repository root:
 
-- `scripts/get-data-from-pdf.R` — extract Tables 2.1-2.5 from the PDFs into tidy CSVs with known-value, cross-table, and percentage-sum validation.
-- `scripts/merge-clean-data.R` — merge both clean sources into `data/clean/combined/` and write the revision audit.
-- `scripts/get-plot-from-data.R` — generate PNG figures for Tables 2.1, 2.3, and 2.5 from `ssa2020`, `ssaf2022`, or `combined`.
-- `scripts/get-exploratory-plots.R` — generate exploratory Palay figures for Rice Tariffication Law (RTL) context from the combined dataset; descriptive only, no causal test.
-- `scripts/shared-constants.R` — shared crop/Palay definitions, tidy CSV reader, plot theme/formatter, and CLI parser used by extraction, merge, and plotting.
-- `tests/smoke.R` — lightweight checks for tracked CSV counts, revisions, CLI errors, and subset behavior.
-- `data/clean/<source>/` — generated tidy CSVs, per-table indexes, and stacked `<source>_all.csv` files.
-- `output/figures/<source>/` — generated figures by source; descriptions are in `output/figures/README.md`.
-- `AGENTS.md` — local development notes (gitignored; not part of the published repository).
+```bash
+R -q -e 'renv::restore()'
+```
 
-## Setup
+`.Rprofile` activates the project library automatically for `Rscript` runs from the repository root.
 
-This is an R project managed with `renv`. The `.Rprofile` activates the project library automatically when running `Rscript` from the repository root.
+Raw PDFs are **not tracked in git**. Place copies in `data/raw/` with these filenames before extraction:
 
-- R 4.6.2 (recorded in `renv.lock`).
-- Java/OpenJDK is required by `tabulapdf`/`rJava`.
-- Restore packages with `renv::restore()` if needed.
+- `2_SSA2020_final_signed.pdf`
+- `%28ons-cleared%29_SSAF%202022%20as%20of%2030082022_ONS-signed.pdf`
 
 ## Usage
 
-Run commands from the repository root:
+Run all commands from the repository root:
 
 ```bash
-# Extract SSA 2020 (default): data/clean/ssa2020/
+# Extract SSA 2020 (default) to data/clean/ssa2020/
 Rscript scripts/get-data-from-pdf.R
 
-# Extract SSAF 2022: data/clean/ssaf2022/
+# Extract SSAF 2022 to data/clean/ssaf2022/
 Rscript scripts/get-data-from-pdf.R --source ssaf2022
 
-# Merge both sources: data/clean/combined/
+# Merge both sources into data/clean/combined/
 Rscript scripts/merge-clean-data.R
 
 # Plot figures for a source or the merged dataset
@@ -60,9 +53,12 @@ Rscript scripts/get-plot-from-data.R --source combined
 
 # Exploratory Palay/RTL context figures from combined data
 Rscript scripts/get-exploratory-plots.R
+
+# Run lightweight smoke checks
+Rscript tests/smoke.R
 ```
 
-Optional trailing table IDs filter a run, for example:
+Optional trailing table IDs filter a run:
 
 ```bash
 Rscript scripts/get-data-from-pdf.R --source ssaf2022 2.5
@@ -70,62 +66,42 @@ Rscript scripts/merge-clean-data.R 2.1 2.5
 Rscript scripts/get-plot-from-data.R --source combined 2.1 2.5
 ```
 
-Subset extraction and merge runs write to `data/clean/<source>/subsets/<table-ids>/` and do not overwrite the canonical output files. Unknown sources or table IDs exit with a non-zero status.
+Subset extraction and merge runs write to `data/clean/<source>/subsets/<table-ids>/` and leave canonical outputs untouched. Unknown sources or table IDs exit non-zero.
 
-Run the lightweight smoke checks with:
+Repository files:
 
-```bash
-Rscript tests/smoke.R
-```
+- `scripts/get-data-from-pdf.R` — manifest-driven PDF extraction and validation.
+- `scripts/merge-clean-data.R` — merge sources and write revision audit.
+- `scripts/get-plot-from-data.R` — figures for Tables 2.1, 2.3, and 2.5.
+- `scripts/get-exploratory-plots.R` — seven exploratory Palay/RTL figures.
+- `scripts/shared-constants.R` — shared crop definitions, CSV reader, plot helpers, CLI parser.
+- `tests/smoke.R` — tracked-output, CLI, and subset smoke checks.
 
-## Data model and merge policy
+## Demo
 
-Clean source CSVs use a tidy long schema: `table_id`, `row_group`, `item`, `column`, `value`, `value_raw`, `flag`, `unit`, and `source_page`. Source-specific `_index.csv` files describe each table with source metadata (`section`, `source_pages`, `parse_mode`, `columns`, and `output_file`). The combined `_index.csv` uses a separate summary schema with `data_years`, `sources_used`, and `n_revisions` instead of those source-only fields.
+Running the full pipeline produces:
 
-The combined dataset (`data/clean/combined/psa_crops_2015_2021.csv`) adds `source` and `data_year` and follows these rules:
+- `data/clean/ssa2020/` — per-table CSVs, `_index.csv`, and `ssa2020_all.csv`.
+- `data/clean/ssaf2022/` — per-table CSVs, `_index.csv`, and `ssaf2022_all.csv`.
+- `data/clean/combined/psa_crops_2015_2021.csv` — merged series (992 values; includes `source` and `data_year`).
+- `data/clean/combined/_revisions.csv` — 288 overlapping 2017-2019 cells; 26 changed revisions.
+- `data/clean/combined/_index.csv` — years, counts, sources, revision counts.
+- `output/figures/<source>/` — `fig_2.1_production_volume.png`, `fig_2.3_value_of_production.png`, and `fig_2.5_palay_ecosystem_semester.png`.
+- `output/figures/combined/` — combined figures plus seven `fig_palay_*.png` exploratory figures.
 
-- **SSAF 2022 takes precedence for 2017-2021**; SSA 2020 supplies 2015-2016 and the 2019 regional cross-sections.
-- **Overlapping values are preserved in `_revisions.csv`**: all 288 overlapping 2017-2019 cells are recorded, including the 26 values revised by PSA.
-- **Both Table 2.4 regional snapshots are kept**: 2019 from SSA 2020 (4 crops) and 2021 from SSAF 2022 (8 crops), distinguished by `data_year`.
-- **Table 2.4a is 2019-only** because SSAF 2022 does not publish it.
-- **`Total` rows are excluded from merged Tables 2.1-2.3** because SSAF 2022 does not publish them; Table 2.5 keeps `Total`.
-- **Units match the SSA 2020 canonical labels** across sources.
+Figure descriptions and alt text are in `output/figures/README.md`. Combined-source figures caption which publication supplies each year range and note that overlapping years use SSAF 2022 revisions.
 
-The scripts validate extracted and merged outputs against known values, cross-table totals, regional percentage sums, expected row counts, units, source precedence, and revision counts before writing.
+## Disclaimers
 
-## Figures
-
-`scripts/get-plot-from-data.R` writes PNG figures to `output/figures/<source>/` for Tables 2.1, 2.3, and 2.5. Figures use black marks with distinct shapes and line types rather than colour, and Palay is highlighted with a heavier line and larger marker. Figures built from the merged dataset include a caption stating which publication supplies each year range. Figure descriptions for accessible use are listed in `output/figures/README.md`.
-
-`scripts/get-exploratory-plots.R` writes seven additional Palay/RTL context figures to `output/figures/combined/` using the merged 2015-2021 data. These are descriptive only: seven annual points cannot support a causal break test. Each figure labels 2019 as a partial implementation year (RTL took effect March 2019), notes COVID-19 and weather confounds in 2020-2021, and states that overlapping years use SSAF 2022 revisions.
-
-## Copyright and attribution: PSA source publications
-
-The raw PDFs in `data/raw/` are publications of the **Philippine Statistics Authority (PSA)**. This repository does not redistribute those PDFs, and nothing in this repository transfers or waives any rights held by PSA. All rights in the source publications remain with PSA.
-
-The PSA terms-of-use notice in the source publications states, in substance:
-
-- The PSA reserves its exclusive right to reproduce its publications in whatever form.
-- No part of a publication may be reproduced, recopied, lent, or repackaged for other parties for commercial purposes without written permission from the PSA.
-- Any part of a publication may only be reproduced for internal use of the recipient/customer company.
-- If data from a publication are included in a report or article, the source of the data, the title of the publication, and the PSA as publisher should be cited.
-- Information derived from the manipulation of data in a publication is no longer the responsibility of the PSA.
-
-The extracted CSVs and figures in this repository are derived from PSA data and are provided for analysis and reference. They do not grant any rights beyond PSA's terms. Users are responsible for complying with PSA's terms, including obtaining written permission for any commercial reproduction or redistribution.
+**PSA source publications.** The raw PDFs are publications of the Philippine Statistics Authority. This repository does not redistribute them and does not transfer or waive any PSA rights. PSA reserves its right to reproduce its publications; commercial reproduction or redistribution requires PSA's written permission. Cite the source data, publication title, and PSA as publisher when using PSA data. Derived CSVs and figures do not grant rights beyond PSA's terms; users are responsible for complying with PSA's terms.
 
 Suggested citations:
 
 - Philippine Statistics Authority. *Selected Statistics on Agriculture 2020*. Quezon City: PSA. ISSN 2012-0362.
 - Philippine Statistics Authority. *Selected Statistics on Agriculture and Fisheries 2022*. Quezon City: PSA.
 
-When using the combined series, cite both publications and consult `_revisions.csv` when discussing overlapping years.
+When using the combined series, cite both publications and consult `_revisions.csv` for overlapping years.
 
-No separate license has been added for this repository's scripts or documentation. Contact the repository owner before reusing the code or documentation.
+**License.** No separate license has been added for this repository's scripts or documentation. Contact the repository owner before reusing the code or documentation.
 
-## AI use disclaimer
-
-This repository's code, documentation, and derived artifacts were produced or edited with the assistance of AI coding tools. AI-assisted outputs can contain errors, omissions, or misinterpretations of source tables.
-
-- All extracted values, merges, revisions, figures, and documentation should be independently verified against the official PSA publications before being used in research, policy, or publication.
-- AI tools are not authors, maintainers, or guarantors of this repository; the repository maintainers are responsible for reviewing and validating all content.
-- This project is independent and is not affiliated with, sponsored by, or endorsed by the Philippine Statistics Authority.
+**AI use.** Code, documentation, and derived artifacts were produced or edited with AI coding tools and may contain errors, omissions, or misinterpretations of source tables. Independently verify all extracted values, merges, revisions, figures, and documentation against official PSA publications before research, policy, or publication use. Maintainers are responsible for review and validation. This project is independent and is not affiliated with, sponsored by, or endorsed by the Philippine Statistics Authority.
