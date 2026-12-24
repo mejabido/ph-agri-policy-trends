@@ -7,6 +7,8 @@
 # Full runs write to data/clean/combined/; subset runs write to
 # data/clean/combined/subsets/<table-ids>/ without touching canonical outputs.
 
+source("scripts/shared-constants.R")
+
 SSA2020_PATH <- "data/clean/ssa2020/ssa2020_all.csv"
 SSAF2022_PATH <- "data/clean/ssaf2022/ssaf2022_all.csv"
 OUT_DIR <- "data/clean/combined"
@@ -14,10 +16,6 @@ COMBINED_FILE <- "psa_crops_2015_2021.csv"
 REVISIONS_FILE <- "_revisions.csv"
 INDEX_FILE <- "_index.csv"
 
-TIDY_COLUMNS <- c(
-  "table_id", "row_group", "item", "column",
-  "value", "value_raw", "flag", "unit", "source_page"
-)
 OUTPUT_COLUMNS <- c(
   "source", "table_id", "row_group", "item", "column", "data_year",
   "value", "value_raw", "flag", "unit", "source_page"
@@ -60,32 +58,6 @@ MERGED_TITLES <- c(
   "2.4a" = "Table 2.4a Major Crops: Percentage Distribution of Production by Region, Philippines, 2019",
   "2.5" = "Table 2.5 Palay: Production, Area Harvested, and Yield Per Hectare, by Ecosystem, and Semester, Philippines, 2015-2021"
 )
-
-read_tidy_csv <- function(path) {
-  if (!file.exists(path)) {
-    stop(sprintf("Clean data not found: %s (run scripts/get-data-from-pdf.R first)", path), call. = FALSE)
-  }
-  df <- readr::read_csv(
-    path,
-    show_col_types = FALSE,
-    col_types = readr::cols(
-      table_id = readr::col_character(),
-      row_group = readr::col_character(),
-      item = readr::col_character(),
-      column = readr::col_character(),
-      value = readr::col_double(),
-      value_raw = readr::col_character(),
-      flag = readr::col_character(),
-      unit = readr::col_character(),
-      source_page = readr::col_integer()
-    )
-  )
-  missing_cols <- setdiff(TIDY_COLUMNS, names(df))
-  if (length(missing_cols) > 0) {
-    stop(sprintf("%s is missing column(s): %s", path, paste(missing_cols, collapse = ", ")), call. = FALSE)
-  }
-  as.data.frame(df[TIDY_COLUMNS])
-}
 
 prepare_source <- function(df, source) {
   ctx <- sprintf("Source '%s'", source)
@@ -373,8 +345,14 @@ main <- function() {
     OUT_DIR
   }
 
-  old_df <- prepare_source(read_tidy_csv(SSA2020_PATH), "ssa2020")
-  new_df <- prepare_source(read_tidy_csv(SSAF2022_PATH), "ssaf2022")
+  old_df <- prepare_source(
+    read_tidy_csv(SSA2020_PATH, missing_hint = "run scripts/get-data-from-pdf.R first"),
+    "ssa2020"
+  )
+  new_df <- prepare_source(
+    read_tidy_csv(SSAF2022_PATH, missing_hint = "run scripts/get-data-from-pdf.R first"),
+    "ssaf2022"
+  )
   old_df$key <- make_key(old_df)
   new_df$key <- make_key(new_df)
   assert_true(!anyDuplicated(old_df$key), "ssa2020 has duplicate canonical keys")
@@ -390,7 +368,7 @@ main <- function() {
   rownames(canonical) <- NULL
   canonical <- sort_canonical(canonical)
 
-  if (!identical(sort(selected), sort(TABLE_ORDER))) {
+  if (is_subset) {
     canonical <- canonical[canonical$table_id %in% selected, , drop = FALSE]
     revisions <- revisions[revisions$table_id %in% selected, , drop = FALSE]
     rownames(canonical) <- NULL

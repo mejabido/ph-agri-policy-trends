@@ -87,8 +87,6 @@ main <- function() {
     "plot CLI accepted unknown source")
   check(run_rscript(c("scripts/get-exploratory-plots.R", "unexpected")) != 0L,
     "exploratory plot CLI accepted unknown argument")
-  check(run_rscript(c("scripts/get-exploratory-plots.R")) == 0L,
-    "exploratory plot script failed")
   exploratory_files <- c(
     "fig_palay_indexed_trends.png",
     "fig_palay_pre_post_means.png",
@@ -98,6 +96,31 @@ main <- function() {
     "fig_palay_vs_crops_change.png",
     "fig_palay_vintage_revisions.png"
   )
+  exploratory_paths <- file.path("output/figures/combined", exploratory_files)
+  backup_dir <- tempfile("smoke-figures-")
+  dir.create(backup_dir)
+  had_figures <- file.exists(exploratory_paths)
+  if (any(had_figures)) {
+    file.copy(
+      exploratory_paths[had_figures],
+      file.path(backup_dir, basename(exploratory_paths[had_figures])),
+      overwrite = TRUE
+    )
+  }
+  on.exit({
+    if (any(had_figures)) {
+      file.copy(
+        file.path(backup_dir, basename(exploratory_paths[had_figures])),
+        exploratory_paths[had_figures],
+        overwrite = TRUE
+      )
+    }
+    if (any(!had_figures)) unlink(exploratory_paths[!had_figures])
+    unlink(backup_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  check(run_rscript(c("scripts/get-exploratory-plots.R")) == 0L,
+    "exploratory plot script failed")
   for (file in exploratory_files) {
     path <- file.path("output/figures/combined", file)
     check(file.exists(path) && file.info(path)$size > 0,
@@ -111,40 +134,40 @@ main <- function() {
   )
   canonical_hashes <- tools::md5sum(canonical_paths)
   subset_dir <- "data/clean/combined/subsets/2.1_2.5"
-  if (!dir.exists(subset_dir)) {
-    subset_parent_existed <- dir.exists(dirname(subset_dir))
-    on.exit(cleanup_subset_dir(subset_dir, subset_parent_existed), add = TRUE)
-    check(run_rscript(c("scripts/merge-clean-data.R", "2.1", "2.5")) == 0L,
-      "merge subset CLI failed")
-    check(file.exists(file.path(subset_dir, "psa_crops_2015_2021.csv")),
-      "merge subset output missing")
-    subset_data <- read.csv(file.path(subset_dir, "psa_crops_2015_2021.csv"),
-      check.names = FALSE, stringsAsFactors = FALSE, colClasses = c(table_id = "character"))
-    check(nrow(subset_data) == 350L && setequal(unique(subset_data$table_id), c("2.1", "2.5")),
-      "merge subset: unexpected rows or tables")
-    subset_revisions <- read.csv(file.path(subset_dir, "_revisions.csv"),
-      check.names = FALSE, stringsAsFactors = FALSE, colClasses = c(table_id = "character"))
-    check(nrow(subset_revisions) == 150L && sum(subset_revisions$changed) == 1L,
-      "merge subset: unexpected revisions")
-    check(identical(tools::md5sum(canonical_paths), canonical_hashes),
-      "merge subset modified canonical outputs")
-  } else {
-    message("Skipping merge subset smoke check: subset output already exists")
+  if (dir.exists(subset_dir)) {
+    stop(sprintf("Remove stale subset directory before smoke checks: %s", subset_dir), call. = FALSE)
   }
+  subset_parent_existed <- dir.exists(dirname(subset_dir))
+  on.exit(cleanup_subset_dir(subset_dir, subset_parent_existed), add = TRUE)
+  check(run_rscript(c("scripts/merge-clean-data.R", "2.1", "2.5")) == 0L,
+    "merge subset CLI failed")
+  check(file.exists(file.path(subset_dir, "psa_crops_2015_2021.csv")),
+    "merge subset output missing")
+  subset_data <- read.csv(file.path(subset_dir, "psa_crops_2015_2021.csv"),
+    check.names = FALSE, stringsAsFactors = FALSE, colClasses = c(table_id = "character"))
+  check(nrow(subset_data) == 350L && setequal(unique(subset_data$table_id), c("2.1", "2.5")),
+    "merge subset: unexpected rows or tables")
+  subset_revisions <- read.csv(file.path(subset_dir, "_revisions.csv"),
+    check.names = FALSE, stringsAsFactors = FALSE, colClasses = c(table_id = "character"))
+  check(nrow(subset_revisions) == 150L && sum(subset_revisions$changed) == 1L,
+    "merge subset: unexpected revisions")
+  check(identical(tools::md5sum(canonical_paths), canonical_hashes),
+    "merge subset modified canonical outputs")
 
   pdf_path <- "data/raw/%28ons-cleared%29_SSAF%202022%20as%20of%2030082022_ONS-signed.pdf"
   extraction_subset_dir <- "data/clean/ssaf2022/subsets/2.5"
-  if (file.exists(pdf_path) && !dir.exists(extraction_subset_dir)) {
+  if (!file.exists(pdf_path)) {
+    message("Skipping extraction subset smoke check: raw PDF not available")
+  } else {
+    if (dir.exists(extraction_subset_dir)) {
+      stop(sprintf("Remove stale subset directory before smoke checks: %s", extraction_subset_dir), call. = FALSE)
+    }
     extraction_parent_existed <- dir.exists(dirname(extraction_subset_dir))
     on.exit(cleanup_subset_dir(extraction_subset_dir, extraction_parent_existed), add = TRUE)
     check(run_rscript(c("scripts/get-data-from-pdf.R", "--source", "ssaf2022", "2.5")) == 0L,
       "extraction subset CLI failed")
     check(file.exists(file.path(extraction_subset_dir, "table_2.5.csv")),
       "extraction subset output missing")
-  } else if (!file.exists(pdf_path)) {
-    message("Skipping extraction subset smoke check: raw PDF not available")
-  } else {
-    message("Skipping extraction subset smoke check: subset output already exists")
   }
 
   cat("Smoke checks passed.\n")
