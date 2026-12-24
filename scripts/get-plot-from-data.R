@@ -36,12 +36,7 @@ SOURCES <- list(
   )
 )
 
-TIDY_COLUMNS <- c(
-  "table_id", "row_group", "item", "column",
-  "value", "value_raw", "flag", "unit", "source_page"
-)
 INDEX_COLUMNS <- c("table_id", "title", "units")
-PLOT_IDS <- c("2.1", "2.3", "2.5")
 PALAY_PANELS <- c(
   "Production" = "Production\n(million mt)",
   "Area Harvested" = "Area Harvested\n(million ha)",
@@ -64,47 +59,16 @@ PALAY_LINETYPES <- setNames(
   PALAY_SERIES
 )
 
-THEME_PLOT <- theme_minimal(base_size = 10) +
-  theme(
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank(),
-    strip.text = element_text(face = "bold", hjust = 0),
-    plot.title.position = "plot",
-    plot.title = element_text(face = "bold", size = 13),
-    plot.subtitle = element_text(colour = "grey30", size = 9),
-    plot.caption = element_text(colour = "grey40", size = 8),
-    axis.title = element_text(size = 9),
-    plot.margin = margin(12, 16, 12, 12)
-  )
-
 read_clean_data <- function(source_cfg) {
-  if (!file.exists(source_cfg$all_data_path)) {
-    hint <- if (identical(source_cfg$source, "combined")) {
-      "run scripts/merge-clean-data.R first"
-    } else {
-      sprintf("run scripts/get-data-from-pdf.R --source %s first", source_cfg$source)
-    }
-    stop(sprintf("Clean data not found: %s (%s)", source_cfg$all_data_path, hint), call. = FALSE)
+  hint <- if (identical(source_cfg$source, "combined")) {
+    "run scripts/merge-clean-data.R first"
+  } else {
+    sprintf("run scripts/get-data-from-pdf.R --source %s first", source_cfg$source)
   }
+  data <- read_tidy_csv(source_cfg$all_data_path, missing_hint = hint)
   if (!file.exists(source_cfg$index_path)) {
     stop(sprintf("Table index not found: %s", source_cfg$index_path), call. = FALSE)
   }
-
-  data <- readr::read_csv(
-    source_cfg$all_data_path,
-    show_col_types = FALSE,
-    col_types = readr::cols(
-      table_id = readr::col_character(),
-      row_group = readr::col_character(),
-      item = readr::col_character(),
-      column = readr::col_character(),
-      value = readr::col_double(),
-      value_raw = readr::col_character(),
-      flag = readr::col_character(),
-      unit = readr::col_character(),
-      source_page = readr::col_integer()
-    )
-  )
   index <- readr::read_csv(source_cfg$index_path, show_col_types = FALSE)
   list(data = data, index = index)
 }
@@ -154,8 +118,6 @@ year_data <- function(df, ctx) {
   df$year <- yr
   df
 }
-
-y_label_function <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE, drop0trailing = TRUE)
 
 make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, subtitle) {
   ctx <- sprintf("Table %s", table_id)
@@ -235,7 +197,7 @@ make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, sub
     geom_line(data = palay_plot_data, linewidth = 1.5, colour = "black", show.legend = FALSE) +
     geom_point(data = palay_plot_data, size = 2.4, colour = "black", show.legend = FALSE) +
     scale_x_continuous(breaks = seq(min(plot_data$year), max(plot_data$year), by = 1)) +
-    scale_y_continuous(labels = y_label_function) +
+    scale_y_continuous(labels = format_axis_number) +
     scale_shape_manual(
       name = NULL,
       values = SERIES_SHAPES,
@@ -255,11 +217,8 @@ make_crop_trend_plot <- function(data, index, source_cfg, table_id, y_label, sub
       y = y_label,
       caption = source_caption(source_cfg)
     ) +
-    THEME_PLOT +
-    theme(
-      legend.position = "bottom",
-      axis.text.x = element_text(angle = 45, hjust = 1, size = 8)
-    ) +
+    plot_theme() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
     guides(
       shape = guide_legend(nrow = 2, byrow = TRUE),
       linetype = guide_legend(nrow = 2, byrow = TRUE)
@@ -270,7 +229,7 @@ plot_2_1 <- function(data, index, source_cfg) {
   make_crop_trend_plot(
     data, index, source_cfg, "2.1",
     y_label = "Volume of production ('000 mt)",
-    subtitle = "Top 5 crops plus Other named crops (17) and Other crops; all series superimposed on one scale; Palay highlighted"
+    subtitle = sprintf("Top 5 crops plus %s and Other crops; all series superimposed on one scale; Palay highlighted", MERGED_ITEM)
   )
 }
 
@@ -278,7 +237,7 @@ plot_2_3 <- function(data, index, source_cfg) {
   make_crop_trend_plot(
     data, index, source_cfg, "2.3",
     y_label = "Value of production (million pesos, at current prices)",
-    subtitle = "Top 5 crops plus Other named crops (17) and Other crops; all series superimposed on one scale; Palay highlighted"
+    subtitle = sprintf("Top 5 crops plus %s and Other crops; all series superimposed on one scale; Palay highlighted", MERGED_ITEM)
   )
 }
 
@@ -317,7 +276,7 @@ plot_2_5 <- function(data, index, source_cfg) {
     geom_point(size = 1.6, colour = "black") +
     facet_wrap(~ panel, scales = "free_y", ncol = 3) +
     scale_x_continuous(breaks = seq(min(palay_data$year), max(palay_data$year), by = 1)) +
-    scale_y_continuous(labels = y_label_function) +
+    scale_y_continuous(labels = format_axis_number) +
     scale_shape_manual(
       name = NULL,
       values = PALAY_SHAPES,
@@ -337,11 +296,8 @@ plot_2_5 <- function(data, index, source_cfg) {
       y = "Value (unit per panel)",
       caption = source_caption(source_cfg)
     ) +
-    THEME_PLOT +
-    theme(
-      legend.position = "bottom",
-      axis.text.x = element_text(angle = 45, hjust = 1, size = 8)
-    ) +
+    plot_theme() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
     guides(
       shape = guide_legend(nrow = 1),
       linetype = guide_legend(nrow = 1)
@@ -368,45 +324,19 @@ FIGURE_SPECS <- list(
     height = 5.5
   )
 )
+PLOT_IDS <- names(FIGURE_SPECS)
 
 parse_cli_args <- function(args) {
-  source <- "ssa2020"
-  ids <- character()
-  i <- 1L
-  while (i <= length(args)) {
-    arg <- args[[i]]
-    if (arg == "--source") {
-      if (i == length(args)) {
-        stop(sprintf("Option '--source' requires a value (%s)",
-          paste(names(SOURCES), collapse = ", ")), call. = FALSE)
-      }
-      source <- args[[i + 1L]]
-      i <- i + 2L
-    } else if (grepl("^--source=", arg)) {
-      source <- sub("^--source=", "", arg)
-      i <- i + 1L
-    } else if (grepl("^--", arg)) {
-      stop(sprintf("Unknown option: %s", arg), call. = FALSE)
-    } else {
-      ids <- c(ids, arg)
-      i <- i + 1L
-    }
-  }
-  if (!source %in% names(SOURCES)) {
-    stop(sprintf("Unknown source '%s' (available: %s)",
-      source, paste(names(SOURCES), collapse = ", ")), call. = FALSE)
-  }
-  selected <- if (length(ids) > 0) ids else PLOT_IDS
-  unknown <- setdiff(selected, PLOT_IDS)
-  if (length(unknown) > 0) {
-    stop(sprintf(
-      "Unknown or unsupported plot id(s): %s (available: %s)",
-      paste(unknown, collapse = ", "), paste(PLOT_IDS, collapse = ", ")
-    ), call. = FALSE)
-  }
-  source_cfg <- SOURCES[[source]]
-  source_cfg$source <- source
-  list(source = source, source_cfg = source_cfg, selected = selected)
+  parsed <- parse_source_cli_args(
+    args,
+    valid_sources = names(SOURCES),
+    default_source = "ssa2020",
+    valid_ids_for_source = function(source) PLOT_IDS,
+    id_label = "plot id(s)"
+  )
+  source_cfg <- SOURCES[[parsed$source]]
+  source_cfg$source <- parsed$source
+  list(source = parsed$source, source_cfg = source_cfg, selected = parsed$selected)
 }
 
 main <- function() {

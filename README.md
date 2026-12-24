@@ -25,7 +25,7 @@ The raw PDFs are **not tracked in this repository** (`data/raw/` is ignored by g
 - `scripts/merge-clean-data.R` — merge both clean sources into `data/clean/combined/` and write the revision audit.
 - `scripts/get-plot-from-data.R` — generate PNG figures for Tables 2.1, 2.3, and 2.5 from `ssa2020`, `ssaf2022`, or `combined`.
 - `scripts/get-exploratory-plots.R` — generate exploratory Palay figures for Rice Tariffication Law (RTL) context from the combined dataset; descriptive only, no causal test.
-- `scripts/shared-constants.R` — shared crop and Palay series definitions used by extraction and plotting.
+- `scripts/shared-constants.R` — shared crop/Palay definitions, tidy CSV reader, plot theme/formatter, and CLI parser used by extraction, merge, and plotting.
 - `tests/smoke.R` — lightweight checks for tracked CSV counts, revisions, CLI errors, and subset behavior.
 - `data/clean/<source>/` — generated tidy CSVs, per-table indexes, and stacked `<source>_all.csv` files.
 - `output/figures/<source>/` — generated figures by source; descriptions are in `output/figures/README.md`.

@@ -18,10 +18,6 @@ PDF_PATH_SSAF2022 <- "data/raw/%28ons-cleared%29_SSAF%202022%20as%20of%203008202
 VALUE_SYMBOLS <- c("a/", "-", "---", "..", "\u2014", "\u2013")
 YEAR_HEADER <- "Item 2015 2016 2017 2018 2019"
 YEAR_HEADER_SSAF2022 <- "Item 2017 2018 2019 2020 2021"
-TIDY_COLUMNS <- c(
-  "table_id", "row_group", "item", "column",
-  "value", "value_raw", "flag", "unit", "source_page"
-)
 
 REGION_ITEMS <- c(
   "Philippines", "Luzon", "CAR", "Ilocos Region", "Cagayan Valley",
@@ -306,22 +302,14 @@ parse_value <- function(tok, ctx) {
   stop(sprintf("Unknown value token '%s' in %s", tok, ctx), call. = FALSE)
 }
 
-combine_flags <- function(cell_flag, column_flag) {
-  parts <- c(cell_flag, column_flag)
-  parts <- parts[!is.na(parts) & nzchar(parts)]
-  if (length(parts) == 0L) NA_character_ else paste(parts, collapse = "; ")
-}
-
-parse_year_tokens <- function(header_line, spec, ctx) {
+validate_year_header <- function(header_line, spec, ctx) {
   tokens <- strsplit(header_line, " ", fixed = TRUE)[[1]][-1]
   years <- sub("^((19|20)[0-9]{2}).*$", "\\1", tokens)
-  annotations <- sub("^(19|20)[0-9]{2}", "", tokens)
-  annotations[!nzchar(annotations)] <- NA_character_
   if (!identical(unname(years), spec$columns)) {
     stop(sprintf("%s: header years [%s] do not match manifest columns [%s]",
       ctx, paste(years, collapse = ", "), paste(spec$columns, collapse = ", ")), call. = FALSE)
   }
-  annotations
+  invisible(TRUE)
 }
 
 validate_header <- function(lines, spec) {
@@ -331,7 +319,7 @@ validate_header <- function(lines, spec) {
     stop(sprintf("%s: column header line not found: '%s'", ctx, spec$header_line), call. = FALSE)
   }
   if (spec$parse_mode == "years" || spec$parse_mode == "grouped_years") {
-    parse_year_tokens(spec$header_line, spec, ctx)
+    validate_year_header(spec$header_line, spec, ctx)
   } else {
     header_cols <- strsplit(spec$header_line, " ", fixed = TRUE)[[1]][-1]
     if (!identical(header_cols, spec$columns)) {
@@ -356,13 +344,12 @@ make_row <- function(table_id, row_group, item, column, value, value_raw, flag, 
   )
 }
 
-parse_years_table <- function(lines, spec, page, column_flags = NULL) {
+parse_years_table <- function(lines, spec, page) {
   ctx <- table_ctx(spec, page)
   if (length(lines) != length(spec$expected_items)) {
     stop(sprintf("%s: expected %d data rows, found %d", ctx, length(spec$expected_items), length(lines)), call. = FALSE)
   }
   k <- length(spec$columns)
-  if (is.null(column_flags)) column_flags <- rep(NA_character_, k)
   out <- vector("list", length(lines) * k)
   pos <- 0L
 
@@ -382,7 +369,7 @@ parse_years_table <- function(lines, spec, page, column_flags = NULL) {
       pos <- pos + 1L
       out[[pos]] <- make_row(
         spec$table_id, NA_character_, item, spec$columns[j],
-        parsed$value, vals[j], combine_flags(parsed$flag, column_flags[j]),
+        parsed$value, vals[j], parsed$flag,
         spec$expected_unit, page
       )
     }
@@ -453,10 +440,9 @@ parse_region_table <- function(lines, spec, page) {
   do.call(rbind, out)
 }
 
-parse_grouped_years_table <- function(lines, spec, page, column_flags = NULL) {
+parse_grouped_years_table <- function(lines, spec, page) {
   ctx <- table_ctx(spec, page)
   k <- length(spec$columns)
-  if (is.null(column_flags)) column_flags <- rep(NA_character_, k)
   group_headers <- vapply(spec$groups, `[[`, character(1), "header")
   out <- list()
   pos <- 0L
@@ -502,7 +488,7 @@ parse_grouped_years_table <- function(lines, spec, page, column_flags = NULL) {
         ctx, current_group$name, item, spec$columns[j]))
       row <- make_row(
         spec$table_id, current_group$name, item, spec$columns[j],
-        parsed$value, vals[j], combine_flags(parsed$flag, column_flags[j]),
+        parsed$value, vals[j], parsed$flag,
         current_group$unit, page
       )
       pos <- pos + 1L
@@ -532,15 +518,11 @@ parse_single_page_table <- function(pdf, spec) {
 
   validate_header(lines, spec)
   data_lines <- extract_data_lines(lines, spec)
-  column_flags <- NULL
-  if (spec$parse_mode %in% c("years", "grouped_years")) {
-    column_flags <- parse_year_tokens(spec$header_line, spec, ctx)
-  }
 
   df <- switch(spec$parse_mode,
-    years = parse_years_table(data_lines, spec, spec$pages, column_flags),
+    years = parse_years_table(data_lines, spec, spec$pages),
     region = parse_region_table(data_lines, spec, spec$pages),
-    grouped_years = parse_grouped_years_table(data_lines, spec, spec$pages, column_flags),
+    grouped_years = parse_grouped_years_table(data_lines, spec, spec$pages),
     stop(sprintf("%s: unknown parse_mode '%s'", ctx, spec$parse_mode), call. = FALSE)
   )
   df <- df[TIDY_COLUMNS]
@@ -555,7 +537,7 @@ parse_table <- function(pdf, spec) {
   parts <- lapply(spec$fragments, function(fragment) {
     frag_spec <- spec
     frag_spec$fragments <- NULL
-    for (nm in names(fragment)) {
+    for (nm in intersect(names(fragment), c("title", "header_line", "columns", "line_fixups", "fixups"))) {
       frag_spec[[nm]] <- fragment[[nm]]
     }
     frag_spec$pages <- fragment$page
@@ -782,40 +764,15 @@ SOURCES <- list(
 )
 
 parse_cli_args <- function(args) {
-  source <- "ssa2020"
-  ids <- character()
-  i <- 1L
-  while (i <= length(args)) {
-    arg <- args[[i]]
-    if (arg == "--source") {
-      if (i == length(args)) {
-        stop("Option '--source' requires a value (ssa2020 or ssaf2022)", call. = FALSE)
-      }
-      source <- args[[i + 1L]]
-      i <- i + 2L
-    } else if (grepl("^--source=", arg)) {
-      source <- sub("^--source=", "", arg)
-      i <- i + 1L
-    } else if (grepl("^--", arg)) {
-      stop(sprintf("Unknown option: %s", arg), call. = FALSE)
-    } else {
-      ids <- c(ids, arg)
-      i <- i + 1L
+  parsed <- parse_source_cli_args(
+    args,
+    valid_sources = names(SOURCES),
+    default_source = "ssa2020",
+    valid_ids_for_source = function(source) {
+      vapply(SOURCES[[source]]$manifest, `[[`, character(1), "table_id")
     }
-  }
-  if (!source %in% names(SOURCES)) {
-    stop(sprintf("Unknown source '%s' (available: %s)",
-      source, paste(names(SOURCES), collapse = ", ")), call. = FALSE)
-  }
-  cfg <- SOURCES[[source]]
-  table_ids <- vapply(cfg$manifest, `[[`, character(1), "table_id")
-  selected <- if (length(ids) > 0) ids else table_ids
-  unknown <- setdiff(selected, table_ids)
-  if (length(unknown) > 0) {
-    stop(sprintf("Unknown or unimplemented table id(s) for source '%s': %s",
-      source, paste(unknown, collapse = ", ")), call. = FALSE)
-  }
-  list(source = source, cfg = cfg, selected = selected)
+  )
+  list(source = parsed$source, cfg = SOURCES[[parsed$source]], selected = parsed$selected)
 }
 
 main <- function() {

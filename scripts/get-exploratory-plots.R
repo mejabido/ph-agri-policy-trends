@@ -39,20 +39,6 @@ CAPTION_SOURCE_MERGED <- paste(
 )
 CAPTION_MERGED <- paste(CAPTION_RTL, CAPTION_SOURCE_MERGED, sep = "\n")
 
-PLOT_THEME <- theme_minimal(base_size = 10) +
-  theme(
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank(),
-    strip.text = element_text(face = "bold", hjust = 0),
-    plot.title.position = "plot",
-    plot.title = element_text(face = "bold", size = 13),
-    plot.subtitle = element_text(colour = "grey30", size = 9),
-    plot.caption = element_text(colour = "grey40", size = 8),
-    axis.title = element_text(size = 9),
-    plot.margin = margin(12, 16, 12, 12),
-    legend.position = "bottom"
-  )
-
 assert <- function(ok, msg) {
   if (!isTRUE(ok)) stop(msg, call. = FALSE)
   invisible(TRUE)
@@ -60,12 +46,7 @@ assert <- function(ok, msg) {
 
 read_tidy <- function(path) {
   assert(file.exists(path), sprintf("Missing clean data: %s", path))
-  df <- read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
-    colClasses = c(table_id = "character"))
-  required <- c("table_id", "row_group", "item", "column", "value", "unit")
-  missing <- setdiff(required, names(df))
-  assert(length(missing) == 0,
-    sprintf("%s: missing column(s): %s", path, paste(missing, collapse = ", ")))
+  df <- read_tidy_csv(path)
   year_tables <- c("2.1", "2.2", "2.3", "2.5")
   yr <- rep(NA_integer_, nrow(df))
   has_year <- df$table_id %in% year_tables
@@ -174,10 +155,6 @@ rtl_marker <- function() {
     colour = "grey30", linewidth = 0.4)
 }
 
-format_y <- function(x) {
-  format(x, big.mark = ",", scientific = FALSE, trim = TRUE, drop0trailing = TRUE)
-}
-
 palay_top_data <- function(data) {
   data %>%
     filter(table_id == "2.5", item %in% PALAY_SERIES) %>%
@@ -207,7 +184,7 @@ make_indexed_trends <- function(palay) {
     geom_line(linewidth = 0.8, colour = "black") +
     geom_point(size = 2, colour = "black") +
     scale_x_continuous(breaks = YEARS) +
-    scale_y_continuous(labels = format_y) +
+    scale_y_continuous(labels = format_axis_number) +
     scale_shape_manual(name = NULL, values = c(16, 17, 15)) +
     scale_linetype_manual(name = NULL, values = c("solid", "dashed", "dotted")) +
     labs(
@@ -217,7 +194,7 @@ make_indexed_trends <- function(palay) {
       y = "Index (2015 = 100)",
       caption = CAPTION_MERGED
     ) +
-    PLOT_THEME +
+    plot_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
     guides(
       shape = guide_legend(nrow = 1),
@@ -279,7 +256,7 @@ make_pre_post_means <- function(palay) {
       inherit.aes = FALSE, shape = 1, size = 3.2, stroke = 1, colour = "black") +
     facet_wrap(~ panel, scales = "free_y", ncol = 3) +
     scale_x_continuous(breaks = YEARS) +
-    scale_y_continuous(labels = format_y) +
+    scale_y_continuous(labels = format_axis_number) +
     scale_linetype_manual(name = NULL, values = c(
       "Annual value" = "solid",
       "Pre-law mean (2015-2018)" = "dashed",
@@ -292,7 +269,7 @@ make_pre_post_means <- function(palay) {
       y = "Value (unit per panel)",
       caption = CAPTION_MERGED
     ) +
-    PLOT_THEME +
+    plot_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
     guides(linetype = guide_legend(nrow = 1))
 }
@@ -329,7 +306,7 @@ make_share_plot <- function(palay, pair, title, subtitle) {
     facet_wrap(~ panel, ncol = 2) +
     scale_x_continuous(breaks = YEARS) +
     scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 20),
-      labels = format_y) +
+      labels = format_axis_number) +
     scale_shape_manual(name = NULL, values = setNames(c(16, 17), pair)) +
     scale_linetype_manual(name = NULL, values = setNames(c("solid", "dashed"), pair)) +
     labs(
@@ -339,7 +316,7 @@ make_share_plot <- function(palay, pair, title, subtitle) {
       y = "Share of national total (%)",
       caption = CAPTION_MERGED
     ) +
-    PLOT_THEME +
+    plot_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
     guides(
       shape = guide_legend(nrow = 1),
@@ -368,7 +345,7 @@ make_implied_unit_value <- function(data) {
     geom_text(aes(label = sprintf("%.2f", unit_value)), vjust = -0.9,
       size = 2.8, colour = "black") +
     scale_x_continuous(breaks = YEARS) +
-    scale_y_continuous(labels = format_y,
+    scale_y_continuous(labels = format_axis_number,
       expand = expansion(mult = c(0.06, 0.12))) +
     labs(
       title = "Palay implied nominal unit value",
@@ -377,7 +354,7 @@ make_implied_unit_value <- function(data) {
       y = "Implied unit value (PHP per kg, current prices)",
       caption = CAPTION_MERGED
     ) +
-    PLOT_THEME +
+    plot_theme() +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8))
 }
 
@@ -418,8 +395,7 @@ make_crop_change_plot <- function(data) {
       y = NULL,
       caption = CAPTION_MERGED
     ) +
-    PLOT_THEME +
-    theme(legend.position = "bottom")
+    plot_theme()
 }
 
 make_vintage_plot <- function(ssa, ssaf) {
@@ -472,7 +448,7 @@ make_vintage_plot <- function(ssa, ssaf) {
     geom_point(size = 2.2, colour = "black") +
     facet_wrap(~ panel, scales = "free_y", ncol = 2) +
     scale_x_continuous(breaks = OVERLAP_YEARS) +
-    scale_y_continuous(labels = format_y) +
+    scale_y_continuous(labels = format_axis_number) +
     scale_shape_manual(name = NULL, values = c("SSA 2020" = 1, "SSAF 2022" = 17)) +
     scale_linetype_manual(name = NULL, values = c("SSA 2020" = "dashed", "SSAF 2022" = "solid")) +
     labs(
@@ -486,7 +462,7 @@ make_vintage_plot <- function(ssa, ssaf) {
         sep = "\n"
       )
     ) +
-    PLOT_THEME +
+    plot_theme() +
     theme(axis.text.x = element_text(angle = 0, hjust = 0.5, size = 8)) +
     guides(
       shape = guide_legend(nrow = 1),
